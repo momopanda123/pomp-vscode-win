@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+.vscodeignore*
+node_modules/**
+media/pomp-activity.png
+src/**
+test/**
+tests/**
+dist/test/**
+**/*.map
+**/*.pdb
+**/*.tsbuildinfo
+esbuild.mjs
+tsconfig.json
+package-lock.json

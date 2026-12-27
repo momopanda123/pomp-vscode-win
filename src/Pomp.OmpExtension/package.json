@@ -1,0 +1,53 @@
+{
+  "name": "pomp-omp-extension",
+  "version": "0.5.2",
+  "author": "deanpinb@gmail.com",
+  "description": "POMP for VS Code: workspace context, edit and network guards, and bundled skills for omp",
+  "private": true,
+  "type": "module",
+  "omp": {
+    "extensions": [
+      "./extensions/questions.ts",
+      "./extensions/feedback-guard.ts",
+      "./extensions/permissions.ts",
+      "./extensions/role-guard.ts",
+      "./extensions/stop-guard.ts",
+      "./extensions/pre-edit.ts",
+      "./extensions/live-edits.ts",
+      "./extensions/network.ts",
+      "./extensions/pomp-context.ts",
+      "./extensions/inline.ts",
+      "./extensions/token-count.ts",
+      "./extensions/tools.ts",
+      "./extensions/resources.ts",
+      "./extensions/commands.ts",
+      "./extensions/doctor.ts",
+      "./extensions/teams.ts",
+      "./extensions/delegation.ts",
+      "./extensions/computer-guard.ts",
+      "./extensions/role-memory.ts",
+      "./extensions/partner.ts",
+      "./extensions/member-stop.ts",
+      "./extensions/relay.ts",
+      "./extensions/conversation-leave.ts",
+      "./extensions/advisor.ts",
+      "./extensions/untrusted-content.ts",
+      "./extensions/compaction-context.ts",
+      "./extensions/verify-gate.ts",
+      "./extensions/time-context.ts",
+      "./extensions/plan-guard.ts",
+      "./extensions/plan-edits.ts",
+      "./extensions/features-guidance.ts",
+      "./extensions/reply-style.ts",
+      "./extensions/local-models.ts",
+      "./extensions/provider-meta.ts"
+    ]
+  },
+  "scripts": {
+    "build:vendor": "node scripts/build-vendor.mjs"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1",
+    "esbuild": "0.28.2"
+  }
+}

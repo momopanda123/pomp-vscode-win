@@ -1,0 +1,59 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.vsix
+*.binlog
+
+# Test output
+TestResults/
+*.trx
+coverage/
+.vscode-test/
+
+# IDE
+.vs/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+launchSettings.local.json
+
+# NuGet
+*.nupkg
+packages/
+
+# Node / WebUI / VS Code extension
+node_modules/
+src/Pomp.WebUI/dist/
+src/Pomp.OmpExtension/vendor/
+extension/dist/
+extension/out/
+extension/bundled/
+extension/README.md
+extension/THIRD-PARTY-NOTICES.txt
+*.tsbuildinfo
+npm-debug.log*
+
+# Runtime staged binaries (never committed)
+artifacts/engines/
+
+# POMP local workspace state
+.pomp/local/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Code signing / secrets
+*.pfx
+*.p12
+*.pvk
+*.snk
+*.pem
+*.key
+*.cer
+*.crt
+*.spc
+.env
+.env.*

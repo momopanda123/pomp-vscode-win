@@ -1,0 +1,25 @@
+<Project>
+  <!-- Shared settings for every C# project in pomp-vscode. -->
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Version>0.8.0</Version>
+    <Company>deanpinb@gmail.com</Company>
+    <Authors>deanpinb@gmail.com</Authors>
+    <Product>POMP for VS Code</Product>
+    <Copyright>Copyright (c) 2026 deanpinb@gmail.com</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+  </PropertyGroup>
+
+  <!-- The host and its engine must use one immutable storage layout, including before a session exists. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Pomp.Core'">
+    <AssemblyMetadata Include="Pomp.LocalSubdirectory" Value="vscode" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net472'">
+    <!-- Compile-time polyfills (records, init, nullable attributes) for netstandard2.0 / net472. -->
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+</Project>

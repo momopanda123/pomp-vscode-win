@@ -1,0 +1,535 @@
+/* Permission and dialog requests: a card at the end of the conversation (inside the transcript scroll area), and what it leaves behind. */
+
+.request-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--pomp-focus-border);
+  border-radius: var(--pomp-radius);
+  background: var(--pomp-panel-bg);
+  outline: none;
+}
+
+.dialog-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--pomp-border);
+  font-weight: 600;
+}
+
+.dialog-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dialog-counter {
+  flex: none;
+  color: var(--pomp-muted-fg);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+}
+
+/* Content keeps its natural height; the transcript scrolls (a diff or a message has its own scroll area). */
+.dialog-body > * {
+  flex-shrink: 0;
+}
+
+.dialog-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  border-top: 1px solid var(--pomp-border);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dialog-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--pomp-muted-fg);
+  font-size: 0.9em;
+}
+
+.timeout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pomp-muted-fg);
+  font-size: 0.9em;
+}
+
+.timeout-bar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--pomp-radius-sm);
+  background: color-mix(in srgb, var(--pomp-fg) 16%, transparent);
+}
+
+.timeout-fill {
+  height: 100%;
+  background: var(--pomp-warning);
+  transition: width 0.25s linear;
+}
+
+.timeout-text {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.perm-title {
+  font-size: 1.05em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.perm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.perm-tool {
+  min-width: 0;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+
+.perm-target {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.perm-key {
+  flex: none;
+  color: var(--pomp-muted-fg);
+}
+
+.perm-target code {
+  min-width: 0;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+
+.perm-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.perm-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 90px) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.perm-summary dt { color: var(--pomp-muted-fg); overflow-wrap: anywhere; }
+.perm-summary dd { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.perm-more { overflow-wrap: anywhere; }
+.perm-task-hint { color: var(--pomp-warning); font-size: 0.92em; overflow-wrap: anywhere; }
+.perm-details { min-width: 0; }
+.perm-details > summary { color: var(--pomp-link); cursor: pointer; overflow-wrap: anywhere; }
+.perm-details > .perm-message { margin-top: 6px; }
+
+.perm-message {
+  min-width: 0;
+  max-height: 32vh;
+  margin: 0;
+  padding: 7px 9px;
+  overflow: auto;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+  background: var(--pomp-code-bg);
+  font-size: 0.92em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--pomp-control-height);
+  padding: 4px 8px;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--pomp-focus-border);
+  background: var(--pomp-hover-bg);
+}
+
+.option:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.option.current {
+  border-color: var(--pomp-accent);
+}
+
+.option-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 14px;
+  height: 1.45em;
+  color: var(--pomp-accent);
+}
+
+/* A choice the model wrote (RichOptionText): a title line, its detail lines, `code` and **bold**. */
+.rich-option {
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.rich-option.multi {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rich-title {
+  font-weight: 600;
+}
+
+.rich-detail {
+  color: var(--pomp-muted-fg);
+  font-size: 0.95em;
+}
+
+.rich-detail.bullet {
+  position: relative;
+  padding-left: 12px;
+}
+
+.rich-detail.bullet::before {
+  content: '•';
+  position: absolute;
+  left: 2px;
+}
+
+.rich-code {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--pomp-code-bg);
+  font-family: var(--pomp-font-mono);
+  font-size: 0.92em;
+}
+
+/* ---- Form request (omp's ask tool): the page's own controls, drawn from the parsed form ---- */
+
+.ask-form,
+.ask-section,
+.ask-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ask-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.ask-section {
+  padding: 5px 8px 8px;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+}
+
+.ask-section > legend {
+  padding: 0 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* "\n" in a span is the form's <br>; every other run of whitespace is already one space. */
+.ask-text,
+.ask-heading,
+.ask-label,
+.ask-list,
+.ask-option,
+.ask-section > legend {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ask-heading {
+  font-weight: 600;
+}
+
+.ask-list {
+  padding-left: 1.5em;
+}
+
+.ask-form code,
+.ask-pre {
+  border-radius: var(--pomp-radius-sm);
+  background: var(--pomp-code-bg);
+  font-size: 0.92em;
+}
+
+.ask-form code {
+  padding: 0 3px;
+}
+
+.ask-pre {
+  margin: 0;
+  padding: 6px 8px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ask-form mark {
+  background: var(--pomp-find-match-bg);
+  color: inherit;
+}
+
+.ask-form .table-wrap {
+  margin: 0;
+}
+
+.ask-table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.ask-table th,
+.ask-table td {
+  padding: 3px 9px;
+  border: 1px solid var(--pomp-border);
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-line;
+}
+
+.ask-table th {
+  background: var(--pomp-hover-bg);
+  font-weight: 600;
+}
+
+.ask-image {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: var(--pomp-radius);
+}
+
+.ask-image-alt {
+  color: var(--pomp-muted-fg);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.ask-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ask-required {
+  color: var(--pomp-muted-fg);
+  font-size: 0.85em;
+}
+
+.ask-form textarea.field {
+  padding: 4px 7px;
+  resize: vertical;
+}
+
+.ask-field[data-invalid] .field {
+  border-color: var(--pomp-error);
+}
+
+.ask-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ask-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 3px 6px;
+  border-radius: var(--pomp-radius);
+  cursor: pointer;
+}
+
+.ask-option:hover:not(.disabled, .ask-other) {
+  background: var(--pomp-hover-bg);
+}
+
+.ask-option.disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ask-option input:is([type='radio'], [type='checkbox']) {
+  flex: none;
+  margin: 0.25em 0 0;
+}
+
+.ask-other {
+  flex-wrap: wrap;
+  align-items: center;
+  cursor: default;
+}
+
+.ask-other-pick {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.ask-other-text {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+}
+
+.ask-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask-range input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ask-range output {
+  flex: none;
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--pomp-error);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.ask-error .icon {
+  flex: none;
+  margin-top: 3px;
+}
+
+.ask-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+}
+
+.ask-card:not([data-verdict='skip']) {
+  border-color: var(--pomp-accent);
+}
+
+.ask-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---- What remains of an answered, dismissed or expired request ---------------------------- */
+
+.request-record {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+  color: var(--pomp-muted-fg);
+  font-size: 0.92em;
+}
+
+.request-record > .icon {
+  flex: none;
+  align-self: center;
+}
+
+.request-record-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.request-record-outcome {
+  flex: none;
+  color: var(--pomp-fg);
+}
+
+.request-record[data-outcome="deny"] .request-record-outcome,
+.request-record[data-outcome="expired"] .request-record-outcome,
+.request-record[data-outcome="cancelled"] .request-record-outcome {
+  color: var(--pomp-warning);
+}
+
+@media (max-width: 400px) {
+  .dialog-head { padding: 5px 8px; }
+  .dialog-body { padding: 6px 8px; }
+  .dialog-foot { padding: 5px 8px 7px; }
+  .perm-summary > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .request-record { flex-wrap: wrap; }
+}

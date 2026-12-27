@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Both Core assemblies expose the real tab and recovery stores to this test assembly. -->
+    <AssemblyName>AgentRoles</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants Condition="'$(Upstream)' == 'true'">$(DefineConstants);UPSTREAM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The upstream Directory.Build.props also applies its netstandard polyfills to test projects. -->
+    <PackageReference Remove="PolySharp" />
+    <ProjectReference Include="../../src/Pomp.Core/Pomp.Core.csproj" />
+  </ItemGroup>
+</Project>

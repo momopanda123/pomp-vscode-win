@@ -1,0 +1,177 @@
+/* Shared wrapped subviews. All color/shape values follow the host's POMP theme. */
+.tools-tab { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; height: 100%; max-width: 100%; overflow: hidden; container-type: inline-size; }
+.tools-tab .work-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.tools-view-stack { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.tools-view { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; }
+.tools-view:not(.work-combined-view) { container: tools-panel / size; }
+.work-combined-view { display: block; overflow-y: auto; overflow-x: hidden; padding: 8px; overscroll-behavior: contain; }
+.work-combined-view > .tools-description { margin: 0 -8px 8px; }
+.tools-view.work-combined-view > .work-page { margin: 0; }
+.work-combined-view .work-combined-body { display: flex; flex-direction: column; gap: 8px; }
+.tools-view > .work-page { margin: 8px; }
+.tools-description { flex: none; margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--pomp-border); color: var(--pomp-muted-fg); font-size: .92em; overflow-wrap: anywhere; }
+.tools-scroll-body { flex: 1; min-height: 0; min-width: 0; max-width: 100%; padding: 10px; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.tools-scroll-body .view-section-body :is(h3, h4) { font-size: 1em; margin: 0 0 6px; }
+.tools-scroll-body :is(p, small, strong, label, li, div) { min-width: 0; overflow-wrap: anywhere; }
+/* Every paragraph of a Tools view is a note or a line of a form: none carries a paragraph margin. */
+.tools-scroll-body p { margin: 0; }
+.tools-scroll-body :is(input:not([type='checkbox']), select, textarea) { display: block; width: 100%; min-width: 0; max-width: 100%; }
+.tools-scroll-body :is(button, select) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; min-height: var(--pomp-control-height); }
+.tools-scroll-body textarea { min-height: 60px; resize: vertical; }
+.tools-note { font-size: .88em; color: var(--pomp-muted-fg); }
+.tools-section { margin-bottom: 8px; }
+.tools-scroll-body { padding: 8px; }
+.tools-scroll-body > .view-section { margin: 0; }
+.tools-scroll-body > .view-section + .view-section { margin-top: 8px; }
+.tools-scroll-body > .view-section:last-child { margin-bottom: 0; }
+.tools-actions { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; min-width: 0; }
+/* The panel is the one native scroll owner, including over the card's margins, header and footer.
+   Fill the panel even on a short last page; each sticky footer stays inside its own card. */
+.tools-list-panel > .view-section:has(> .view-section-body:not([hidden])),
+.tools-scroll-body > .ui-page-section:has(> .view-section-body:not([hidden]) > .ui-pager) {
+  display: flex; flex-direction: column; min-height: 100%;
+}
+.tools-list-panel > .view-section > .view-section-body,
+.tools-scroll-body > .ui-page-section > .view-section-body:has(> .ui-pager) {
+  display: flex; flex-direction: column; flex: 1 0 auto;
+}
+.tools-list-panel .ui-page-content { flex: 1 0 auto; }
+.tools-scroll-body.tools-list-panel,
+.tools-scroll-body:has(> .ui-page-section > .view-section-body:not([hidden]) > .ui-pager) {
+  padding-block: 0; border-block: 8px solid transparent; --pomp-scroll-pad: 0px; scroll-padding-bottom: 6em;
+}
+.tools-scroll-body > .ui-page-section > .view-section-body > .ui-pager { position: sticky; bottom: 0; z-index: 1; margin-top: auto; }
+/* At very short heights, let the header and forms scroll out of the way rather than pinching the list to zero. */
+@container tools-panel (max-height: 229px) {
+  .tools-scroll-body > .view-section > .view-section-header { position: relative; top: auto; }
+  .tools-view > .tools-scroll-body { scroll-padding-top: 0; }
+  .tools-scroll-body .view-section-body :is(button, input, select, textarea, [tabindex]) { scroll-margin-top: 0; }
+}
+@container tools-panel (min-width: 0px) {
+  .tools-tab .ui-pager {
+    --page-target: clamp(32px, 10cqi, 40px);
+    flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 5px 8px;
+    background: var(--pomp-panel-bg); font-size: 1em; font-variant-numeric: tabular-nums;
+  }
+  .tools-tab .ui-pager-range { flex: 0 1 auto; font-size: .92em; }
+  .tools-tab .ui-pager-controls { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; }
+  .tools-tab .ui-pager-page { min-width: min(3.5em, 32%); font-weight: 600; }
+  .tools-tab .ui-pager .ui-icon-btn {
+    width: var(--page-target); height: var(--page-target); border: 1px solid var(--pomp-border);
+    color: var(--pomp-fg); background: var(--pomp-bg);
+  }
+  .tools-tab .ui-pager .ui-icon-btn:hover:enabled { background: var(--pomp-hover-bg); }
+  .tools-tab .ui-pager .icon { width: 18px; height: 18px; }
+}
+@container tools-panel (max-width: 259px) {
+  .tools-tab .ui-pager { justify-content: center; }
+  .tools-tab .ui-pager-controls { width: 100%; justify-content: space-between; }
+  .tools-tab .ui-table-narrow .ui-actions { flex-wrap: wrap; }
+}
+.tools-selection-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin: 10px 0 0; padding: 7px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); background: var(--pomp-panel-bg); }
+.tools-change-count { flex: 1; color: var(--pomp-muted-fg); font-size: .88em; }
+.tools-group { min-width: 0; margin: 6px 0; padding: 5px 7px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); }
+.tools-group-header { display: flex; gap: 5px; align-items: center; min-width: 0; }
+.tools-group-header > input { flex: none; margin: 0; }
+.tools-scroll-body button.tools-group-toggle { flex: 1; display: flex; gap: 5px; align-items: center; min-width: 0; padding: 1px 0; border: 0; border-radius: var(--pomp-radius-sm); background: transparent; text-align: left; color: var(--pomp-fg); }
+.tools-group-chevron { flex: none; }
+.tools-group-summary { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1px 6px; }
+.tools-group-summary strong { font-weight: 600; }
+.tools-group-summary small { color: var(--pomp-muted-fg); font-size: .85em; white-space: nowrap; }
+.tools-group-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px 10px; padding: 6px 0 2px; }
+.tools-group-body[hidden] { display: none; }
+.tools-checkbox { display: flex; gap: 5px; align-items: flex-start; min-width: 0; margin: 3px 0; }
+.tools-checkbox input { flex: none; margin: 3px 0 0; }
+.tools-checkbox span { flex: 1; min-width: 0; }
+.tools-checkbox small { display: block; color: var(--pomp-muted-fg); font-size: .85em; }
+.tools-tool-name, .tools-group-body .tools-checkbox small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 340px) { .tools-group-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 239px) { .tools-change-count { flex-basis: 100%; } }
+.tools-list { list-style: none; margin: 8px 0; padding: 0; }
+.tools-list > li { padding: 9px 0; border-bottom: 1px solid var(--pomp-border); }
+/* Skill descriptions can be paragraphs: two lines in lists, the full text in the tooltip. */
+.tools-list > li > p.tools-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 6px; }
+.tools-row-heading { display: flex; gap: 5px; flex-wrap: wrap; align-items: baseline; }
+.tools-source { padding: 1px 4px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius-sm); color: var(--pomp-muted-fg); font-size: .85em; }
+.tools-editor, .tools-banner { margin: 10px 0; padding: 8px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); background: var(--pomp-panel-bg); }
+.tools-editor { border-color: var(--pomp-focus-border); }
+.tools-editor fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.tools-editor label { display: block; margin: 8px 0; }
+.tools-editor label.tools-checkbox { display: flex; }
+.tools-env-row { display: flex; flex-direction: column; gap: 5px; padding: 7px 0; border-bottom: 1px solid var(--pomp-border); }
+.tools-test-output { min-width: 0; max-width: 100%; max-height: 220px; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; padding: 8px; border-radius: var(--pomp-radius); background: var(--pomp-code-bg); color: var(--pomp-fg); font-family: var(--pomp-font-mono); }
+.tools-scroll-body [role='alert'] { color: var(--pomp-error); }
+.work-combined-body { min-width: 0; min-height: 0; }
+/* Hooks/index have one card, but the view—not the body—owns the scroll. */
+.tools-view:has(> .work-page) { display: block; overflow-y: auto; overflow-x: hidden; }
+@media (max-width: 240px) { .tools-scroll-body { padding: 8px; } .tools-description { padding: 7px 8px; } }
+
+.tools-empty { margin: 8px 0; color: var(--pomp-muted-fg); overflow-wrap: anywhere; }
+
+/* A compact action at the end of a list row heading (e.g. use a skill). */
+.tools-row-heading > .tools-row-action { margin-left: auto; padding: 1px 10px; font-size: .92em; }
+/* Long script editors stay readable in a monospace face; they wrap instead of scrolling the page. */
+.tools-mono { font-family: var(--pomp-font-mono); }
+
+/* Tools › Skills, MCP, Rules: tables in flush cards, forms in an inline panel above them. */
+.tools-scroll-body .ui-icon-btn, .tools-scroll-body .ui-switch { min-height: 0; }
+.tools-scroll-body .ui-seg > button { min-height: var(--pomp-bar-height); white-space: nowrap; }
+.tools-scroll-body .view-section-actions .btn.small { min-height: var(--pomp-bar-height); white-space: nowrap; }
+.tools-scroll-body .ui-cell > .ui-sub + .ui-sub { margin-top: 1px; }
+.tools-name-line { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.tools-name-line > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools-name-line > .ui-badge, .tools-name-line > .inline-kind { flex: none; }
+.tools-num { text-align: center; font-variant-numeric: tabular-nums; }
+.tools-scroll-body .tools-mode { display: block; text-align: center; }
+.tools-scroll-body .tools-mode > select { display: inline-block; width: auto; min-width: 56px; max-width: 100%; height: 22px; min-height: 22px;
+  padding: 0 5px; border: 1px solid var(--pomp-input-border); border-radius: var(--pomp-radius-sm, 3px); background: var(--pomp-input-bg); color: var(--pomp-fg);
+  font-size: 11px; line-height: 20px; white-space: nowrap; vertical-align: middle; cursor: pointer; }
+.tools-scroll-body .tools-mode select[data-mode='pinned'] { border-color: color-mix(in srgb, var(--pomp-accent) 60%, var(--pomp-border));
+  background: color-mix(in srgb, var(--pomp-accent) 14%, var(--pomp-input-bg)); color: var(--pomp-fg); font-weight: 600; }
+.tools-scroll-body .tools-mode select[data-mode='auto'] { border-color: color-mix(in srgb, var(--pomp-success) 55%, var(--pomp-border));
+  background: color-mix(in srgb, var(--pomp-success) 13%, var(--pomp-input-bg)); color: var(--pomp-fg); }
+.tools-scroll-body .tools-mode select:focus-visible { outline: 1px solid var(--pomp-focus-border); outline-offset: 1px; }
+.tools-scroll-body .tools-mode select:disabled { opacity: .6; cursor: default; }
+.tools-scroll-body .tools-mode select option { background: var(--pomp-input-bg); color: var(--pomp-fg); font-weight: normal; }
+.tools-scroll-body .ui-cell .ui-sub.ui-warn { color: color-mix(in srgb, var(--pomp-warning) 75%, var(--pomp-fg)); }
+.tools-scroll-body .ui-cell .ui-sub.ui-err { color: var(--pomp-error); }
+.tools-editor > :last-child:not(.ui-form) { margin-bottom: 10px; }
+.tools-kinds { display: flex; align-items: center; gap: 4px; }
+.tools-tab .inline-kind { display: none; gap: 4px; }
+/* Narrow panes drop the kind/scope/version columns; the badge moves next to the name. */
+@container (max-width: 379px) {
+  .tools-tab .tools-narrow .ui-table:not(.ui-table-narrow) { grid-template-columns: 2px var(--ui-cols-narrow) 0px; }
+  .tools-tab .tools-narrow .narrow-hide, .tools-tab .tools-narrow .ui-th > .ui-cell:has(> .narrow-hide) { display: none; }
+  .tools-tab .tools-narrow .inline-kind { display: inline-flex; }
+  .tools-tab .tools-narrow .tools-name-line { flex-wrap: wrap; row-gap: 2px; }
+}
+.tools-banner-row { border-top: 0; border-bottom: 1px solid var(--pomp-border); background: color-mix(in srgb, var(--pomp-warning) 10%, transparent); }
+.tools-test { border-top: 1px solid var(--pomp-border); padding: 8px 10px 10px; }
+.tools-test-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.tools-scroll-body .tools-test-output { margin: 0; }
+.tools-catalog-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .92em; }
+/* The inline editor: a framed panel at the top of the card body, its title as a header strip. */
+.tools-editor { margin: 8px; padding: 0; overflow: hidden; }
+.tools-editor > h3 { margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--pomp-border); background: color-mix(in srgb, var(--pomp-fg) 4%, transparent); font-size: 1em; font-weight: 600; }
+.tools-editor > :not(h3):not(.ui-form) { margin-left: 10px; margin-right: 10px; }
+.tools-scroll-body .tools-editor .ui-field > label, .tools-field-label { display: block; margin: 0; font-size: .92em; color: var(--pomp-fg); }
+.tools-form > fieldset { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tools-form p { margin: 0; }
+.tools-form .ui-field-row { align-items: start; }
+.tools-form .ui-seg { align-self: flex-start; }
+.tools-form .ui-switch { align-self: flex-start; }
+.tools-import-summary { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.tools-import-summary dt { color: var(--pomp-muted-fg); }
+.tools-import-summary dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tools-question { overflow-wrap: anywhere; }
+.tools-pairs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tools-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 6px; align-items: center; }
+.tools-scroll-body .tools-pair > input { width: 100%; }
+.tools-scroll-body .tools-pair-add { align-self: flex-start; }
+.tools-import-preview { border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); }
+.tools-import-preview .ui-badge { max-width: min(180px, 100%); }
+.tools-test-head > .ui-grow { flex: 1; }
+.tools-file-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 8px;
+  border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); background: var(--pomp-bg); font-size: 12px; }
+.tools-file-bar > code { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--pomp-font-mono); color: var(--pomp-muted-fg); }
+.tools-file-bar > .btn { flex: none; min-height: 22px; }

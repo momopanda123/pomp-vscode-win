@@ -1,0 +1,486 @@
+/*
+ * VS Code supplies the theme on <html>: the sidebar is the tool window, its tokens the shell colors. Everything else is derived from
+ * them exactly as the Visual Studio extension does (ThemeBridge.cs); theme.ts picks the primary button, accent and selection colors.
+ * The light/dark fallbacks also work in the browser preview.
+ */
+:root {
+  --pomp-bg: var(--vscode-sideBar-background, var(--vscode-editor-background, light-dark(#ffffff, #1e1e1e)));
+  --pomp-fg: var(--vscode-sideBar-foreground, var(--vscode-foreground, light-dark(#1f1f1f, #cccccc)));
+  --pomp-muted-fg: color-mix(in srgb, var(--pomp-fg) 60%, var(--pomp-bg));
+  --pomp-border: var(--vscode-panel-border, var(--vscode-sideBar-border, light-dark(#d4d4d4, #3c3c3c)));
+  --pomp-panel-bg: light-dark(color-mix(in srgb, var(--pomp-bg) 96%, var(--pomp-fg)), color-mix(in srgb, var(--pomp-bg) 95%, var(--pomp-fg)));
+  --pomp-input-bg: var(--vscode-input-background, light-dark(#ffffff, #313131));
+  --pomp-input-fg: var(--vscode-input-foreground, var(--pomp-fg));
+  --pomp-input-border: var(--vscode-input-border, light-dark(#c8c8c8, #474747));
+  --pomp-focus-border: var(--vscode-focusBorder, light-dark(#5b48c8, #7f6ee0));
+  /* Context meter segments (categorical, fixed order; validated for the dark surface). */
+  --pomp-ctx-prompt: #3987e5;
+  --pomp-ctx-tools: #d95926;
+  --pomp-ctx-mcp: #199e70;
+  --pomp-ctx-context: #c98500;
+  --pomp-ctx-skills: #d55181;
+  --pomp-ctx-messages: #9085e9;
+  --pomp-button-bg: light-dark(#5b48c8, #6d5bd0);
+  --pomp-button-fg: #ffffff;
+  --pomp-button-hover-bg: color-mix(in srgb, var(--pomp-button-bg) 88%, light-dark(#000000, #ffffff));
+  --pomp-button-secondary-bg: var(--vscode-button-secondaryBackground, light-dark(#e5e5e5, #3a3d41));
+  --pomp-button-secondary-fg: var(--vscode-button-secondaryForeground, light-dark(#1f1f1f, #ffffff));
+  --pomp-link: var(--vscode-textLink-foreground, light-dark(#005fb8, #3794ff));
+  --pomp-accent: light-dark(#5b48c8, #a596f5);
+  --pomp-error: light-dark(#e51400, #f48771);
+  --pomp-warning: light-dark(#bf8803, #cca700);
+  --pomp-success: light-dark(#388a34, #89d185);
+  --pomp-code-bg: light-dark(color-mix(in srgb, var(--pomp-bg) 95%, var(--pomp-fg)), color-mix(in srgb, var(--pomp-bg) 93%, var(--pomp-fg)));
+  --pomp-selection-bg: light-dark(#add6ff, #264f78);
+  --pomp-scrollbar: light-dark(rgb(from var(--vscode-scrollbarSlider-background, #646464) r g b / 0.7), rgb(from var(--vscode-scrollbarSlider-background, #797979) r g b / 0.7));
+  --pomp-diff-add-bg: light-dark(rgba(46, 160, 67, 0.18), rgba(46, 160, 67, 0.25));
+  --pomp-diff-del-bg: light-dark(rgba(248, 81, 73, 0.16), rgba(248, 81, 73, 0.25));
+
+  --pomp-font-family: var(--vscode-font-family, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  --pomp-font-size: var(--vscode-font-size, 13px);
+  --pomp-font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  --pomp-hover-bg: color-mix(in srgb, var(--pomp-fg) 9%, transparent);
+  --pomp-active-bg: color-mix(in srgb, var(--pomp-fg) 15%, transparent);
+  /* The conversation search (Ctrl+F): every match, and the current one stronger; both keep the text readable on either theme. */
+  --pomp-find-match-bg: color-mix(in srgb, var(--pomp-warning) 22%, transparent);
+  --pomp-find-current-bg: color-mix(in srgb, var(--pomp-warning) 55%, transparent);
+
+  /* POMP's red unread mark is distinct from the editor's activity bar badges. */
+  --pomp-badge-bg: light-dark(#c42b1c, #d13438);
+  --pomp-badge-fg: #ffffff;
+
+  /* One shape scale for every control and surface (not part of the protocol). Buttons, fields, chips, cards, menus, popovers
+     and dialogs all use --pomp-radius; --pomp-radius-sm is for small marks and for things nested inside a rounded box (code
+     spans, badges, menu rows, progress bars). Circles are only for status dots and spinners. */
+  --pomp-radius: 4px;
+  --pomp-radius-sm: 2px;
+  --pomp-control-height: 26px; /* buttons, text fields and selects in forms */
+  --pomp-bar-height: 24px; /* toolbar controls: icon buttons, chips, small buttons */
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --pomp-ctx-prompt: #2a78d6;
+  --pomp-ctx-tools: #eb6834;
+  --pomp-ctx-mcp: #1baf7a;
+  --pomp-ctx-context: #eda100;
+  --pomp-ctx-skills: #e87ba4;
+  --pomp-ctx-messages: #4a3aa7;
+  color-scheme: light;
+}
+
+/* Both vscode-high-contrast and vscode-high-contrast-light require visible control edges. */
+:root[data-high-contrast] {
+  --pomp-fg: var(--vscode-foreground, light-dark(#1f1f1f, #ffffff));
+  --pomp-panel-bg: var(--vscode-editor-background, var(--pomp-bg));
+  --pomp-code-bg: var(--vscode-textCodeBlock-background, var(--pomp-bg));
+  --pomp-button-bg: var(--vscode-button-background, var(--pomp-bg));
+  --pomp-button-fg: var(--vscode-button-foreground, var(--pomp-fg));
+  --pomp-button-hover-bg: var(--vscode-button-hoverBackground, var(--pomp-button-bg));
+  --pomp-accent: var(--vscode-textLink-activeForeground, var(--pomp-fg));
+  --pomp-error: var(--vscode-errorForeground, var(--pomp-fg));
+  --pomp-border: var(--vscode-contrastBorder, var(--pomp-fg));
+  --pomp-input-border: var(--vscode-input-border, var(--pomp-border));
+  --pomp-focus-border: var(--vscode-focusBorder, var(--vscode-contrastActiveBorder, var(--pomp-fg)));
+  --pomp-muted-fg: var(--pomp-fg);
+  --pomp-button-secondary-hover-bg: var(--vscode-button-secondaryHoverBackground);
+  --pomp-hover-bg: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--pomp-fg) 9%, transparent));
+  --pomp-active-bg: var(--vscode-list-inactiveSelectionBackground, color-mix(in srgb, var(--pomp-fg) 15%, transparent));
+  --pomp-badge-bg: var(--vscode-activityBarBadge-background, light-dark(#c42b1c, #d13438));
+  --pomp-badge-fg: var(--vscode-activityBarBadge-foreground, #ffffff);
+}
+
+:root[data-high-contrast] .btn {
+  border-color: var(--vscode-button-border, var(--pomp-border));
+}
+
+:root[data-high-contrast] :focus-visible {
+  outline: 2px solid var(--pomp-focus-border);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--pomp-font-size);
+  scrollbar-width: thin;
+  scrollbar-color: var(--pomp-scrollbar) transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  padding: 0;
+  overflow: hidden;
+  background: var(--pomp-bg);
+  color: var(--pomp-fg);
+  font-family: var(--pomp-font-family);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+/* Han characters have a shape of their own in each language: a Korean or other VS font must not draw them here. */
+html:lang(ja) body { font-family: 'Yu Gothic UI', Meiryo, var(--pomp-font-family); }
+html:lang(zh-Hans) body { font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', var(--pomp-font-family); }
+html:lang(zh-Hant) body { font-family: 'Microsoft JhengHei UI', 'Microsoft JhengHei', var(--pomp-font-family); }
+
+/* Use the platform selection pair to keep dragged selections visible in every theme. */
+::selection {
+  background-color: Highlight;
+  color: HighlightText;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--pomp-button-bg);
+}
+
+/* Shell controls are chrome, not content: no accidental text selection. */
+button,
+.tabbar,
+.composer-bar {
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--pomp-focus-border);
+  outline-offset: 1px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--pomp-font-mono);
+}
+
+/* VS Code gives every webview its own look for these. POMP styles them itself, and their colors would vanish in high contrast. */
+code,
+kbd {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+blockquote {
+  background: none;
+}
+
+:is(a, input, select, textarea):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---- Buttons ------------------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--pomp-control-height);
+  padding: 2px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--pomp-radius);
+  background: var(--pomp-button-secondary-bg);
+  color: var(--pomp-button-secondary-fg);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--pomp-button-secondary-hover-bg, color-mix(in srgb, var(--pomp-button-secondary-bg) 82%, var(--pomp-fg)));
+}
+
+.btn.primary {
+  background: var(--pomp-button-bg);
+  color: var(--pomp-button-fg);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--pomp-button-hover-bg);
+}
+
+.btn.subtle {
+  background: transparent;
+  border-color: var(--pomp-border);
+  color: var(--pomp-fg);
+}
+
+/* An action beside a status pill in the chat (출력, 취소, 미리보기, 열기): the pill's height, corners and type size,
+   so a status and its actions read as one row. */
+.btn.chip {
+  min-height: 18px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1;
+  gap: 4px;
+}
+
+.btn.subtle:hover:not(:disabled) {
+  background: var(--pomp-hover-bg);
+}
+
+.btn.stop {
+  background: transparent;
+  border-color: var(--pomp-error);
+  color: var(--pomp-fg);
+}
+
+.btn.stop .icon {
+  color: var(--pomp-error);
+}
+
+.btn.stop:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pomp-error) 16%, transparent);
+}
+
+.btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.btn:disabled,
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pomp-bar-height);
+  height: var(--pomp-bar-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pomp-radius);
+  background: transparent;
+  color: var(--pomp-muted-fg);
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--pomp-hover-bg);
+  color: var(--pomp-fg);
+}
+
+.icon {
+  flex: none;
+}
+
+/* ---- Form fields -------------------------------------------------------------------------- */
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: var(--pomp-control-height);
+  padding: 2px 7px;
+  border: 1px solid var(--pomp-input-border);
+  border-radius: var(--pomp-radius);
+  background: var(--pomp-input-bg);
+  color: var(--pomp-input-fg);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--pomp-focus-border);
+}
+
+/* ---- Native controls ---------------------------------------------------------------------------------------------------
+   Buttons, fields and selects without a class of their own (work pages, the context basket) get the look of .btn.subtle and
+   .field instead of the browser's. :where() keeps these rules at zero specificity, so any component rule
+   (.shell-menu button, .session-rename ...) still decides; buttons with a role (menu items, options, tabs) are left to
+   their component. */
+
+:where(button:not([class]):not([role])) {
+  min-height: var(--pomp-control-height);
+  padding: 2px 9px;
+  border: 1px solid var(--pomp-border);
+  border-radius: var(--pomp-radius);
+  background: transparent;
+  color: var(--pomp-fg);
+  cursor: pointer;
+}
+
+:where(button:not([class]):not([role]):hover:not(:disabled)) {
+  background: var(--pomp-hover-bg);
+}
+
+:where(button:not([class]):not([role]):disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:where(input:not([class]):not([type='checkbox']):not([type='radio']):not([type='range']), select:not([class]), textarea:not([class])) {
+  min-height: var(--pomp-control-height);
+  padding: 2px 7px;
+  border: 1px solid var(--pomp-input-border);
+  border-radius: var(--pomp-radius);
+  background: var(--pomp-input-bg);
+  color: var(--pomp-input-fg);
+}
+
+/* (0,1,0): after the global :focus-visible ring, so a focused field shows its border colour like .field, not both. */
+:where(input:not([class]):not([type='checkbox']):not([type='radio']):not([type='range']), select:not([class]), textarea:not([class])):focus {
+  outline: none;
+  border-color: var(--pomp-focus-border);
+}
+
+:where(input:not([class]), select:not([class]), textarea:not([class])):where(:disabled) {
+  opacity: 0.6;
+}
+
+.field.mono {
+  font-family: var(--pomp-font-mono);
+  font-size: 0.92em;
+  resize: vertical;
+}
+
+/* ---- Badges ------------------------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--badge-color, var(--pomp-border)) 70%, transparent);
+  border-radius: var(--pomp-radius-sm);
+  background: color-mix(in srgb, var(--badge-color, var(--pomp-fg)) 15%, transparent);
+  color: color-mix(in srgb, var(--badge-color, var(--pomp-muted-fg)) 85%, var(--pomp-fg));
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge.vs {
+  --badge-color: var(--pomp-accent);
+}
+
+.badge.kind.danger {
+  --badge-color: var(--pomp-error);
+}
+
+.badge.kind.warn {
+  --badge-color: var(--pomp-warning);
+}
+
+.badge.kind.info {
+  --badge-color: var(--pomp-accent);
+}
+
+.badge.source {
+  font-weight: 400;
+}
+
+/* ---- Small animations --------------------------------------------------------------------- */
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 2px solid color-mix(in srgb, var(--pomp-fg) 22%, transparent);
+  border-top-color: var(--pomp-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.dots i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---- Crash fallback ----------------------------------------------------------------------- */
+
+.crash {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+}
+
+/* A knowledge's color and the checkbox lists of knowledge (the context basket, the role and team editors). */
+.knowledge-dot { display: inline-block; flex: none; width: .8em; height: .8em; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pomp-fg) 30%, transparent); vertical-align: -.08em; }
+.knowledge-checklist { list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 4px 0; padding: 0; }
+.knowledge-checklist > li { min-width: 0; margin: 0; }
+.knowledge-checklist label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.knowledge-checklist input { flex: none; margin: 0; }
+
+/* The page's tooltips (tooltips.ts). */
+.pomp-tooltip { position: fixed; z-index: 2000; max-width: min(320px, calc(100vw - 8px)); padding: 3px 7px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius-sm);
+  background: var(--pomp-panel-bg); color: var(--pomp-fg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); font-size: 12px; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
+.pomp-tooltip[hidden] { display: none; }

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    VS-agnostic core of pomp (design Layer 2 + host side of Layer 4): omp process bridge, NDJSON/RPC
+    transport, host tool registry and dispatch, permission gate, chat session orchestration, host tools.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Pomp</RootNamespace>
+    <AssemblyName>Pomp.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pomp.Contracts\Pomp.Contracts.csproj" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- omp's sign-in entries as known when POMP was built (OmpProviderCatalog). -->
+    <EmbeddedResource Include="Features\OmpProviderDefaults.json" LogicalName="Pomp.Features.OmpProviderDefaults.json" />
+  </ItemGroup>
+</Project>

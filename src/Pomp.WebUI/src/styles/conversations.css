@@ -1,0 +1,178 @@
+/* Conversation-only controls stay compact; long host data wraps inside the VS pane. */
+.user-editor-context { min-width: 0; max-width: 100%; margin-top: 5px; }
+.editor-context-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 2px 5px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); color: var(--pomp-muted-fg); font-size: .78rem; line-height: 1.4; vertical-align: middle; }
+.editor-context-chip > .icon, .editor-context-lines { flex: none; white-space: nowrap; }
+.editor-context-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Partner tabs hang from the session header like the shell tabs: square, accent underline on the active one, sitting on the
+   header's bottom border (the negative margins cancel the header padding and border). Labels stay readable; only the row scrolls. */
+.partner-picker { position: relative; display: flex; align-items: center; flex-wrap: wrap; min-width: 0; flex: 1 1 100%; margin: 2px -6px -2px; padding: 0 3px; }
+.partner-tabs { display: flex; align-items: stretch; flex: 1 1 100%; min-width: 0; max-width: 100%; min-height: 26px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.partner-tab { display: flex; align-items: stretch; flex: 0 0 auto; min-width: calc(4em + 46px); max-width: 12em; min-height: 26px; border-bottom: 2px solid transparent; color: var(--pomp-muted-fg); }
+.partner-tab.unclosable { min-width: calc(4em + 28px); }
+.partner-tab:hover, .partner-tab.active { background: var(--pomp-hover-bg); color: var(--pomp-fg); }
+.partner-tab.active { border-bottom-color: var(--pomp-accent); }
+.partner-tab.pending { border-bottom: 2px dashed var(--pomp-accent); color: var(--pomp-fg); }
+.partner-tab.dragging { opacity: .45; }
+.partner-tab.drop-before { box-shadow: inset 2px 0 0 0 var(--pomp-accent); }
+.partner-tab.drop-after { box-shadow: inset -2px 0 0 0 var(--pomp-accent); }
+.partner-tab-main > .spinner { box-sizing: border-box; width: 12px; height: 12px; }
+.partner-pending { display: block; padding: 3px 6px; color: var(--pomp-muted-fg); font-size: .8rem; }
+.partner-close-confirm.confirm-popover { top: 100%; bottom: auto; left: auto; right: 3px; width: min(270px, calc(100% - 6px)); z-index: 31; }
+.partner-tab-main, .partner-tab-close, .partner-tab-add { border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
+.partner-tab-main { display: inline-flex; flex: 1; align-items: center; gap: 4px; min-width: 0; padding: 0 6px; font-size: .85rem; }
+.partner-tab-main > svg, .partner-tab-main > .agents-avatar, .partner-tab-main > .destination-avatar-stack, .partner-tab-add > svg { flex: none; }
+.partner-tab .destination-avatar-stack > .agents-avatar { box-shadow: 0 0 0 1px var(--pomp-bg); }
+.partner-tab:hover .destination-avatar-stack > .agents-avatar, .partner-tab.active .destination-avatar-stack > .agents-avatar { box-shadow: 0 0 0 1px var(--pomp-hover-bg); }
+.partner-tab-text { min-width: 4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.partner-tab-close { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; padding: 0; color: var(--pomp-muted-fg); }
+.partner-tab-close:hover:not(:disabled), .partner-tab-add:hover:not(:disabled) { color: var(--pomp-fg); background: var(--pomp-hover-bg); }
+.partner-tab-add:hover:not(:disabled) { background: linear-gradient(var(--pomp-hover-bg), var(--pomp-hover-bg)), var(--pomp-bg); }
+/* Any number of tabs: the add button stays at the row's right edge while the tabs scroll under it. Its opaque background ends 2px
+   above the row's bottom, where the tab underlines meet the header's border, so it never paints over that border. */
+.partner-tab-add { position: sticky; right: 0; z-index: 1; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; margin-bottom: 2px; padding: 0; color: var(--pomp-muted-fg); background: var(--pomp-bg); }
+.partner-tab-main:disabled, .partner-tab-close:disabled, .partner-tab-add:disabled { cursor: default; opacity: .5; }
+/* Dimmed by its icon only: a see-through add button would show the tabs scrolled under it. */
+.partner-tab-add:disabled { opacity: 1; color: color-mix(in srgb, var(--pomp-muted-fg) 50%, transparent); }
+.partner-picker .picker-pop.inline { position: absolute; left: 0; right: 0; top: 100%; max-height: min(50vh, 320px); z-index: 30; }
+/* The conversation list drops down over the chat from under the session header (a zero-height anchor keeps the chat in place). */
+.conversation-list-anchor { position: relative; flex: none; height: 0; z-index: 25; }
+.conversation-list { position: absolute; top: 2px; left: 6px; right: 6px; max-height: min(60vh, 460px); overflow: auto; border: 1px solid var(--pomp-focus-border); border-radius: var(--pomp-radius); background: var(--pomp-panel-bg); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4); }
+.sessions-panel { min-width: 0; padding: 8px; font-size: .88rem; word-break: keep-all; overflow-wrap: anywhere; }
+.sessions-toolbar strong { flex: 1; min-width: 0; }
+.session-row-main { display: flex; min-width: 0; align-items: flex-start; }
+.session-row-open { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; padding: 2px; color: var(--pomp-fg); background: transparent; border: 0; text-align: left; cursor: pointer; }
+.session-row-open:disabled { cursor: default; color: var(--pomp-muted-fg); }
+.session-title { display: flex; gap: 4px; max-width: 100%; }
+.session-bg-row .session-title { align-items: center; }
+.session-title .icon { flex: none; }
+.session-title-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-bg-section { margin: 4px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--pomp-border); }
+.session-bg-heading { padding: 2px 4px 4px; color: var(--pomp-muted-fg); font-size: .78rem; font-weight: 600; }
+.session-bg-list { margin: 0; }
+.session-bg-list > li { padding: 5px 6px; border-bottom: 1px solid color-mix(in srgb, var(--pomp-border) 55%, transparent); }
+.session-bg-list > li:last-child { border-bottom: 0; }
+.session-bg-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pomp-muted-fg); }
+.session-bg-dot.waiting { background: var(--pomp-warning); }
+.session-bg-dot.done { background: var(--pomp-badge-bg); }
+.session-bg-spinner { box-sizing: border-box; width: 10px; height: 10px; }
+.session-bg-status { flex: none; margin-inline-start: auto; padding: 0 5px; border-radius: 999px; font-size: .74rem; font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--pomp-active-bg); color: var(--pomp-muted-fg); }
+.session-bg-status.running { color: var(--pomp-accent); }
+.session-bg-status.waiting { color: var(--pomp-warning); }
+.session-bg-status.done { background: var(--pomp-badge-bg); color: var(--pomp-badge-fg); }
+.session-row-actions, .conversation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.session-row-id { display: inline-flex; align-items: center; gap: 2px; flex: 1 1 8em; min-width: 0; margin-inline-end: auto; color: var(--pomp-muted-fg); }
+.session-row-id > code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--pomp-font-mono); font-size: .82em; user-select: all; }
+.session-row-id > button { flex: none; }
+.session-row-rename { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-width: 0; }
+.session-row-rename .session-rename { flex: 1 1 120px; width: 0; }
+.session-row-rename .btn { flex: none; }
+.chat-queue, .live-agent-progress { flex: none; min-width: 0; margin: 0 8px 4px; padding: 4px 6px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); font-size: .82rem; word-break: keep-all; overflow-wrap: anywhere; background: var(--pomp-panel-bg); }
+.chat-queue > p { margin: 3px 0; }
+.conversation-strip-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--pomp-fg); text-align: left; cursor: pointer; font: inherit; }
+.conversation-strip-toggle .icon { flex: none; }
+.queue-expanded { max-height: min(27vh, 230px); overflow: auto; padding-top: 4px; }
+.queue-list, .history-list, .history-members, .live-members { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.queue-list > li, .queue-awaiting { display: flex; flex-direction: column; min-width: 0; gap: 4px; padding: 6px 0; border-top: 1px solid var(--pomp-border); }
+.queue-list p, .queue-awaiting p { margin: 0; white-space: pre-wrap; }
+/* The "clear" question opens in the strip under its button, like the conversation list's delete question. */
+.queue-clear-confirm.confirm-popover { position: static; width: auto; max-width: 100%; margin: 4px 0; }
+.queue-awaiting .composer-error { margin-top: 0; }
+.sessions-panel .picker-status { padding: 2px 0; }
+.sessions-panel .composer-error { margin: 4px 0; }
+.conversation-actions .btn, .live-progress-head .btn { max-width: 100%; white-space: normal; }
+.live-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.live-members { max-height: 18vh; overflow: auto; }
+.live-members > li, .history-members > li { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin-top: 5px; padding: 4px; border-top: 1px solid var(--pomp-border); }
+/* The side-question panel (/btw): docked above the queue and the input, scrolling inside so the transcript keeps its room. */
+.btw-panel { flex: none; display: flex; flex-direction: column; min-width: 0; max-height: min(45vh, 380px); margin: 0 8px 4px; border: 1px solid var(--pomp-focus-border); border-radius: var(--pomp-radius); background: var(--pomp-panel-bg); font-size: .85rem; word-break: keep-all; overflow-wrap: anywhere; }
+.btw-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 4px 6px; border-bottom: 1px solid var(--pomp-border); }
+.btw-head h4 { margin: 0; min-width: 0; font-size: .85rem; }
+.btw-turns { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 6px; }
+.btw-note { margin: 0 0 4px; color: var(--pomp-muted-fg); font-size: .78rem; }
+.btw-turn { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px 0; border-top: 1px solid var(--pomp-border); }
+.btw-question { font-weight: 600; white-space: pre-wrap; }
+.btw-answer { min-width: 0; }
+.btw-status { color: var(--pomp-muted-fg); }
+.btw-status.error, .btw-error { color: var(--pomp-error); }
+.btw-error { margin: 4px 0 0; }
+.btw-input { display: flex; align-items: flex-end; gap: 4px; min-width: 0; padding: 4px 6px; border-top: 1px solid var(--pomp-border); }
+.btw-input textarea { flex: 1; min-width: 0; max-height: 6em; resize: none; font: inherit; }
+.btw-input .btn { flex: none; }
+/* An Ultra worker's live chat: the same panel, read-only, opened and closed by the worker's progress message. */
+.ultra-worker-panel .btw-head { flex-wrap: wrap; justify-content: flex-start; }
+.ultra-worker-panel .btw-head h4 { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ultra-worker-panel .btw-head > :not(h4) { flex: none; }
+.ultra-worker-tokens { color: var(--pomp-muted-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ultra-worker-panel .btw-head > .ultra-worker-tasks { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 3px; }
+.ultra-worker-tasks .btn { min-height: 18px; padding: 0 6px; }
+.ultra-worker-tasks .btn[aria-pressed='true'] { border-color: var(--pomp-focus-border); background: var(--pomp-active-bg); }
+.ultra-worker-turns { display: flex; flex-direction: column; gap: 5px; }
+.ultra-worker-turns > * { flex: none; min-width: 0; max-width: 100%; }
+.ultra-worker-label { display: block; color: var(--pomp-muted-fg); font-size: .78rem; font-weight: 400; }
+.ultra-worker-live { display: flex; align-items: center; gap: 5px; }
+.ultra-worker-turns summary { cursor: pointer; color: var(--pomp-muted-fg); }
+.ultra-worker-thinking > div { padding: 3px 0 0 8px; border-left: 2px solid var(--pomp-border); color: var(--pomp-muted-fg); white-space: pre-wrap; }
+.ultra-worker-tool { border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); padding: 2px 6px; }
+.ultra-worker-tool > summary { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.ultra-worker-tool > summary > :is(.icon, .spinner, strong) { flex: none; }
+.ultra-worker-tool > summary > strong { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pomp-fg); }
+.ultra-worker-tool > summary > span:not(.spinner) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ultra-worker-tool.error > summary > .icon { color: var(--pomp-error); }
+.ultra-worker-tool pre { max-height: 14em; margin: 4px 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A user message sent to the agent while it worked (/steer, the queue's "send now"). */
+.message-steered-badge { display: flex; align-items: center; gap: 4px; min-width: 0; margin-bottom: 4px; font-size: .78rem; font-weight: 600; color: var(--pomp-muted-fg); }
+.message-steered-badge .icon { flex: none; }
+/* Same full-width description strip as Work and Tools: cancel the panel padding and the gap below the chips. */
+.agents-panel > .tools-description { margin: -12px -8px 0; }
+.agent-history { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.history-pinned { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.history-list > li { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 7px; margin-bottom: 7px; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius); background: var(--pomp-panel-bg); }
+.history-prompt, .history-label { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-prompt { max-height: 8em; overflow: auto; }
+@media (max-width: 420px) {
+  /* Give the model choice its own full-width row, with effort and tools together below it. */
+  .agents-dialog .role-options-row > .form-field:first-child { flex-basis: 100%; }
+  .agents-dialog .role-options-row > .form-field:not(:first-child) { flex: 1 1 100px; }
+}
+@media (max-width: 299px) {
+  .agents-dialog .role-options-row > .form-field { flex-basis: 100%; }
+}
+/* A message sent to another agent or team runs in that partner's tab: the bubble follows its status, and one card brings back the answer. */
+.relay-header { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.relay-header .message-target-badge { margin-bottom: 0; }
+.relay-header .message-target-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.relay-header .ui-badge, .relay-open { flex: none; }
+.relay-open { margin-inline-start: auto; white-space: nowrap; }
+.msg.user > .relay-header, .relay-status-detail { margin-bottom: 4px; }
+.relay-status-detail { color: var(--pomp-muted-fg); font-size: .78rem; overflow-wrap: anywhere; }
+.relay-approvals { display: grid; flex: 0 1 auto; gap: 8px; min-height: 0; max-height: 45vh; min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 5px 8px; border-block-start: 1px solid var(--pomp-warning); }
+.relay-approval { display: grid; align-content: start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.relay-approval > strong { color: var(--pomp-fg); }
+.relay-approval-error { color: var(--pomp-error); }
+.relay-approval-error button { margin-inline-start: 6px; }
+.team-response-label { color: var(--pomp-accent); font-size: .84rem; font-weight: 600; }
+.team-speaker, .team-speaker-author, .team-speaker-recipient { display: flex; align-items: center; min-width: 0; max-width: 100%; }
+.team-speaker { flex-wrap: wrap; gap: 3px 10px; margin-bottom: 5px; line-height: 1.4; }
+.team-speaker-author { gap: 5px; }
+.team-speaker-author > :first-child { flex: none; }
+.team-speaker-name { min-width: 0; overflow-wrap: anywhere; color: var(--pomp-fg); }
+.team-speaker-role, .team-speaker-recipient { color: var(--pomp-muted-fg); font-size: .84rem; }
+.team-speaker-role { min-width: 0; max-width: 15em; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--pomp-border); border-radius: var(--pomp-radius-sm); }
+.team-speaker-recipient { gap: 4px; }
+.team-speaker-recipient > bdi { min-width: 0; overflow-wrap: anywhere; }
+.chat-name { display: inline-flex; align-items: center; gap: 3px; max-inline-size: 100%; color: var(--pomp-fg); font-weight: 650; overflow-wrap: anywhere; }
+.chat-name > bdi { align-self: baseline; min-inline-size: 0; }
+.chat-name-icon { display: inline-flex; flex: none; user-select: none; }
+[data-avatar-initial]::before { content: attr(data-avatar-initial); }
+.relay-result { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 10px; border: 1px solid var(--pomp-border); border-left: 3px solid var(--pomp-accent); border-radius: 4px; overflow-wrap: anywhere; }
+.relay-result.failed { border-left-color: var(--pomp-error); }
+.relay-result.stopped { border-left-color: var(--pomp-muted-fg); }
+.relay-result-note { color: var(--pomp-muted-fg); font-size: .85em; }
+.relay-result-error { color: var(--pomp-error); overflow-wrap: anywhere; }
+/* The dot on a chat tab that is not on screen: work in it, an unseen background completion, or an approval/question waiting for the user. */
+.partner-tab-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pomp-accent); }
+.partner-tab-dot.waiting { background: var(--pomp-warning); }
+.partner-tab-dot.done { background: var(--pomp-badge-bg); }
+/* A chat tab mapped to a messenger conversation: the messenger's short glyph (tooltip: the connection and sender). */
+.partner-tab-remote { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 14px; height: 12px; padding: 0 2px; box-sizing: border-box;
+  border-radius: 3px; background: color-mix(in srgb, var(--pomp-accent) 22%, transparent); color: var(--pomp-fg); font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: 0; }

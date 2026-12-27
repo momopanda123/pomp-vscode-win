@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Pomp.Adapters;
+using Pomp.Hosting;
+using Pomp.Internal;
+
+namespace Pomp.Features
+{
+    /// <summary>
+    /// The rows of one workspace store in the workspace's own data folder: <c>&lt;root&gt;/.pomp/local/vscode/&lt;name&gt;.json</c> holding
+    /// <c>{"version":1,"&lt;rows&gt;":[...]}</c>, or for a <see cref="Shape.Shared"/> store <c>&lt;root&gt;/.pomp/&lt;name&gt;.json</c>, which
+    /// is committed. Every row is an object with a unique 32-hex <c>id</c>, known fields only and whatever the store's own row check
+    /// accepts. Reads are bounded and strict and fail closed: a broken file throws and is never reset. A mutation holds the store's
+    /// process gate and a cross-process lease (alongside local stores, in <c>.pomp/local</c> for shared stores) across read, change, limits and atomic
+    /// write, so it never writes a file that its own read would refuse. Stores from earlier POMP locations or formats are moved here
+    /// explicitly by the startup update dialog rather than silently on first use.
+    /// </summary>
+    internal sealed class WorkspaceJsonFile
+    {
+        /// <summary>What one store keeps and how its problems read to the user.</summary>
+        internal sealed class Shape
+        {
+            /// <summary>The store identifier and default file name (<c>&lt;Folder&gt;.json</c> unless <see cref="FileName"/> is set).</summary>
+            public string Folder { get; set; } = "";
+            /// <summary>The store's file name; <c>&lt;Folder&gt;.json</c> when empty.</summary>
+            public string FileName { get; set; } = "";
+            public string Rows { get; set; } = "";
+            public int MaxBytes { get; set; }
+            public int MaxRows { get; set; }
+            public HashSet<string> Fields { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+            /// <summary>Types and meaning of one row (the id is already checked); throws when the row is invalid.</summary>
+            public Action<JObject> CheckRow { get; set; } = _ => { };
+            public (string Ko, string En) Busy { get; set; }
+            public (string Ko, string En) Full { get; set; }
+            /// <summary>Prefix of the read failure; the cause follows it.</summary>
+            public (string Ko, string En) Unreadable { get; set; }
+            /// <summary>Kept in <c>.pomp</c> itself and committed: written indented, so git shows and merges it by line.</summary>
+            public bool Shared { get; set; }
+        }
+
+        private static readonly ConcurrentDictionary<string, object> Gates = new ConcurrentDictionary<string, object>(StringComparer.Ordinal);
+        private static readonly Regex IdRegex = new Regex(@"\A[0-9a-f]{32}\z", RegexOptions.CultureInvariant);
+
+        private readonly Shape shape;
+        private readonly string file, lockFile;
+        private readonly object gate;
+        private readonly Action? checkWrite;
+
+        internal WorkspaceJsonFile(string dataDirectory, string workspaceRoot, Shape shape)
+            : this(shape, shape.Shared ? Path.Combine(ProjectData.ProjectFolder(workspaceRoot), NameOf(shape)) : PathFor(dataDirectory, shape.Folder, workspaceRoot, shape.FileName),
+                   shape.Shared ? Path.Combine(ProjectData.SharedLocalFolder(workspaceRoot), NameOf(shape) + ".lock") : null) { }
+
+        private WorkspaceJsonFile(Shape shape, string file, string? lockFile = null, Action? checkWrite = null)
+        {
+            this.shape = shape;
+            this.checkWrite = checkWrite;
+            this.file = file;
+            this.lockFile = lockFile ?? file + ".lock";
+            gate = Gates.GetOrAdd(shape.Folder, _ => new object());
+        }
+
+        private static string NameOf(Shape shape) => string.IsNullOrEmpty(shape.FileName) ? shape.Folder + ".json" : shape.FileName;
+
+        /// <summary>Opens without directory creation. Both sides of a move are checked under lease before either write.</summary>
+        internal static WorkspaceJsonFile At(string file, Shape shape, string? lockFile = null, Action? checkWrite = null) =>
+            new WorkspaceJsonFile(shape, Path.GetFullPath(file), lockFile, checkWrite);
+
+        /// <summary>The store file.</summary>
+        internal string FilePath => file;
+
+        /// <summary>The local store file of a workspace (<c>&lt;folder&gt;.json</c> unless a name is given).</summary>
+        internal static string PathFor(string dataDirectory, string folder, string workspaceRoot, string? name = null)
+            => ProjectData.File(workspaceRoot, string.IsNullOrEmpty(name) ? folder + ".json" : name!);
+
+        /// <summary>A user-owned store file kept outside the repository under <paramref name="dataDirectory"/>.</summary>
+        internal static string UserDataPath(string dataDirectory, string folder, string workspaceRoot)
+        {
+            var root = Path.GetFullPath(workspaceRoot).TrimEnd('\\', '/');
+            return Path.Combine(dataDirectory, folder, ContentHash.Compute(Path.DirectorySeparatorChar == '\\' ? root.ToLowerInvariant() : root) + ".json");
+        }
+
+        /// <summary>The checked rows; empty when the store has no file yet. Throws when the file is unreadable.</summary>
+        internal JArray Read()
+        {
+            lock (gate) return ReadLocked();
+        }
+
+        /// <summary>Applies <paramref name="change"/> to the current rows and saves them; nothing is written when it throws.</summary>
+        internal T Mutate<T>(Func<JArray, T> change)
+        {
+            lock (gate)
+                using (Lease())
+                {
+                    var rows = ReadLocked();
+                    var result = change(rows);
+                    var text = Serialize(rows);
+                    checkWrite?.Invoke();
+                    Write(text);
+                    return result;
+                }
+        }
+
+        /// <summary>
+        /// The callback reads both stores under their gates and leases, returning null for each file to leave untouched.
+        /// Check both replacements before writing either; publish a move's destination before removing its source.
+        /// </summary>
+        internal T MutateWith<T>(WorkspaceJsonFile other, Func<(T Result, JArray? Rows, JArray? OtherRows, bool OtherFirst)> change)
+        {
+            lock (gate)
+                using (Lease())
+                lock (other.gate)
+                    using (other.Lease())
+                    {
+                        var (result, next, nextOthers, otherFirst) = change();
+                        var text = next == null ? null : Serialize(next);
+                        var otherText = nextOthers == null ? null : other.Serialize(nextOthers);
+                        if (text != null) checkWrite?.Invoke();
+                        if (otherText != null) other.checkWrite?.Invoke();
+                        if (otherFirst && otherText != null) other.Write(otherText);
+                        if (text != null) Write(text);
+                        if (!otherFirst && otherText != null) other.Write(otherText);
+                        return result;
+                    }
+        }
+
+        internal FileStream Lease()
+        {
+            ProjectData.CheckDirectPath(lockFile);
+            Directory.CreateDirectory(Path.GetDirectoryName(lockFile)!);
+            try { return new FileStream(lockFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                throw new InvalidOperationException(PompLanguage.Pick(shape.Busy.Ko, shape.Busy.En), ex);
+            }
+        }
+
+        /// <summary>The file text for <paramref name="rows"/>; throws when it is over the store's limits (nothing is written then).</summary>
+        internal string Serialize(JArray rows)
+        {
+            var text = new JObject { [shape.Rows] = rows }.ToString(shape.Shared ? Formatting.Indented : Formatting.None);
+            if (shape.Shared) text += "\n";
+            if (rows.Count > shape.MaxRows || Encoding.UTF8.GetByteCount(text) > shape.MaxBytes) throw new InvalidOperationException(PompLanguage.Pick(shape.Full.Ko, shape.Full.En));
+            return text;
+        }
+
+        private void Write(string text)
+        {
+            ProjectData.CheckDirectPath(file);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            AtomicFile.WriteAllText(file, text);
+        }
+
+        internal JArray ReadLocked()
+        {
+            ProjectData.CheckDirectPath(file);
+            try
+            {
+                var root = StoreJson.Read(file, shape.MaxBytes, 6);
+                return root == null ? new JArray() : Validate(root, shape);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(PompLanguage.Pick(shape.Unreadable.Ko, shape.Unreadable.En) + ex.Message, ex);
+            }
+        }
+
+        internal static JArray Parse(string text, Shape shape)
+        {
+            using var input = new StringReader(text);
+            return Validate(StoreJson.Parse(input, 6), shape);
+        }
+
+        private static JArray Validate(JObject root, Shape shape)
+        {
+            if (root.Properties().Any(p => p.Name != "version" && p.Name != shape.Rows)
+                || root[shape.Rows] is not JArray rows || rows.Count > shape.MaxRows) throw new InvalidDataException("Invalid store.");
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var token in rows)
+            {
+                if (token is not JObject row || row.Properties().Any(p => !shape.Fields.Contains(p.Name))) throw new InvalidDataException("Invalid entry.");
+                if (row["id"]?.Type != JTokenType.String || !IdRegex.IsMatch((string)row["id"]!) || !ids.Add((string)row["id"]!)) throw new InvalidDataException("Invalid entry id.");
+                shape.CheckRow(row);
+            }
+
+            return rows;
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "pomp: build-extension",
+      "type": "npm",
+      "script": "build",
+      "path": "extension/",
+      "group": "build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "pomp: prepare-dev",
+      "type": "shell",
+      "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File build/build.ps1 -SkipPackage",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
