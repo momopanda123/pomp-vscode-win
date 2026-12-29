@@ -1,4 +1,4 @@
-# POMP for VS Code
+# POMP
 
 [한국어](README.md) | **English**
 
@@ -7,7 +7,7 @@ This is the VS Code edition of [POMP](https://github.com/momopanda123/pomp) for 
 
 | Component | Version | What it does |
 |---|---|---|
-| POMP | 0.8.0 | The VS Code extension: chat UI, editor tools, approval cards, agents and teams |
+| POMP | 0.8.1 | The VS Code extension: chat UI, editor tools, approval cards, agents and teams |
 | omp | The one installed on your PC | [oh-my-pi](https://github.com/can1357/oh-my-pi) (MIT), the conversation and agent engine. Not part of the VSIX; installed automatically on first use when missing |
 
 ![POMP intro](docs/media/pomp-intro.gif)
@@ -44,22 +44,22 @@ Accounts, models and answers in these videos are demo data.
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><b>Context basket &amp; breakdown bar</b><br>Add files and knowledge to the basket with <code>@</code> mentions and see what fills the context, category by category.</td>
-    <td align="center" valign="top" width="50%"><b>Steer (Send now) &amp; <code>/btw</code></b><br>Steer a running turn with Send now on a queued message, and ask side questions with <code>/btw</code> without interrupting the work.</td>
+    <td align="center" valign="top" width="50%"><b>Steer (Send now) &amp; <code>/btw</code></b><br>Steer a running turn with Send now on a queued message, and ask side questions with <code>/btw</code> without interrupting the work. Each conversation keeps its own <code>/btw</code> panel across tab switches.</td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-basket.gif" width="100%" alt="Context basket &amp; breakdown bar"></td>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-steer.gif" width="100%" alt="Steer (Send now) &amp; /btw"></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="50%"><b>Reasoning modes (<code>Ultra</code> · <code>Persistent</code>)</b><br>Pick submodels and thinking levels in <code>Ultra</code>, or switch on <code>Persistent</code> (∞) with a time limit for longer tasks.</td>
-    <td align="center" valign="top" width="50%"><b>Screen control (Computer Use)</b><br>Turn on screen &amp; input control per conversation, approve each action, and let POMP read and drive desktop windows.</td>
+    <td align="center" valign="top" width="50%"><b>Reasoning modes (<code>Ultra</code> · <code>Persistent</code>)</b><br>Pick submodels and thinking levels in <code>Ultra</code>, or switch on <code>Persistent</code> (∞) with a time limit for longer tasks. Both modes can be combined.</td>
+    <td align="center" valign="top" width="50%"><b>Screen control (Computer Use)</b><br>Turn on screen &amp; input control per conversation and approve each action. By default one conversation holds it per PC; <code>pomp.computerMultipleConversations</code> allows multiple conversations at once.</td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-modes.gif" width="100%" alt="Reasoning modes (Ultra · Persistent)"></td>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-computer.gif" width="100%" alt="Screen control (Computer Use)"></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="50%"><b>Agent/team tabs &amp; rewind/retry/fork</b><br>Open role agents or teams in their own tabs, and copy, rewind, retry or fork right on a reply.</td>
+    <td align="center" valign="top" width="50%"><b>Agent/team tabs &amp; rewind/retry/fork/forward</b><br>Open role agents or teams in their own tabs, and copy, rewind, retry, fork or forward a turn to another conversation right from a reply.</td>
     <td align="center" valign="top" width="50%"><b>Advisors</b><br>Turn on an advisor to watch the main agent, post review notes in the chat, and keep their history.</td>
   </tr>
   <tr>
@@ -104,14 +104,17 @@ Accounts, models and answers in these videos are demo data.
 | Feature | What it does |
 |---|---|
 | Right from the editor | Put the selected code in the chat from the right-click menu or with a shortcut; **Ask POMP** asks in place. |
+| Operating VS Code | The agent runs VS Code commands itself after your approval, for example opening a local page in Simple Browser, opening a file or starting the debugger. |
 | Only what you approve | Changes are shown as a diff; only what you allow goes into the editor buffer. Saving stays with you. |
 | Live marks | The editor follows the agent's edits in any language and marks changed lines with `+`/`−`; click one for a before/after comparison and **Revert**. |
 | POMP bookmarks | Each request leaves the first changed line of each file in a per-conversation folder of the **POMP Bookmarks** view of the **POMP** button on the left. |
 | Drag and drop | Files dropped on the chat, from the VS Code Explorer or Windows Explorer, go into the input and the context basket together. |
 | Context basket · knowledge | Put files, folders and symbols in the basket as the scope of a question; keep selected lines as knowledge to send along. |
-| Steer · BTW | While the agent works, **Send now** on a queued message (or `/steer`) delivers it to the running turn; `/btw` asks a side question without touching the work. |
+| Steer · BTW | While the agent works, **Send now** on a queued message (or `/steer`) delivers it to the running turn; `/btw` asks a side question without touching the work, kept per conversation tab. |
+| Cross-chat forward · `chat_sessions` | **Forward** a reply's turn to another agent or team tab, or paste a copied session ID so the model can read other workspace conversations and send messages to them after approval via `chat_sessions`. |
+| Reasoning modes | Toggle `Persistent` (time/token-bounded long runs), `Ultra` (parallel submodel delegation) and `Fast` independently, including `Persistent + Ultra` together. |
 | Agents · teams · advisors | Hand work to role agents and teams; advisors watch the work and comment. |
-| Work and Tools tabs | Conversation plans, saved workflows, code checks and automation; conversation tools, skills, MCP, knowledge and rules. |
+| Work · History · Tools tabs | Conversation plans, saved workflows, code checks and automation; delegated task tracking in the **History** tab; conversation tools, skills, MCP, knowledge and rules. |
 | Accounts · models | Subscription sign-in, API keys or your own model server; pick a model per chat and agent and see usage. |
 | Remote tab | A PC without internet borrows the models of a signed-in PC on the same network, with a connection code. |
 | Messenger remote control | Continue conversations from Telegram, Discord, Slack, Mattermost, Matrix or an in-house messenger, answer approvals there, and route each room to an agent or team. |
@@ -137,9 +140,9 @@ Requirements
 - An AI model provider account (subscription sign-in) or an API key
 
 Steps
-1. Install **POMP** from the VS Code Marketplace, or get `pomp-vscode-<version>-win32-x64.vsix` from GitHub Releases (or [build it](#build)). A PC without omp needs an internet connection on first use.
+1. Install **POMP** (`momopanda123.pomp-vscode-win`) from the VS Code Marketplace, or get `pomp-vscode-<version>-win32-x64.vsix` from GitHub Releases (or [build it](#build)). A PC without omp needs an internet connection on first use.
 2. To install from a VSIX file, open the **Extensions** view and choose `…` > **Install from VSIX…**, or run
-   `code --install-extension pomp-vscode-0.8.0-win32-x64.vsix`
+   `code --install-extension pomp-vscode-0.8.1-win32-x64.vsix`
 3. Press the **POMP** button in the Activity Bar on the left (or `Shift+Alt+Q`). The chat opens in the right side bar, in VS Code 1.105 and earlier on the left. The Accounts
    tab opens the first time: sign in or enter an API key to start. A PC without internet connects to another PC's models in the Remote tab.
 
@@ -197,6 +200,7 @@ These documents are in Korean.
 - Allowing a subagent (`task`) lets it run to the end without asking per tool; the approval card says so.
 - POMP does not start in VS Code's Restricted Mode. Even in a trusted folder, review the repository's tool rules, MCP settings and other executable
   configuration in the trust card.
+- By default only one conversation on the PC holds screen control. Enabling `pomp.computerMultipleConversations` allows multiple conversations to keep it on, while serializing captures and inputs one at a time and blocking screen access while another conversation waits on an approval or dialog.
 - POMP is not an OS sandbox.
 - Messenger remote control answers only paired users and, by default, asks for every tool approval. "Always allow" cannot be granted from a messenger.
 - The network tools (web search, URL reads, GitHub, browser) are allowed by default and logged; the setting `pomp.blockOmpNetworkTools` turns them off.

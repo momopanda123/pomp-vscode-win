@@ -55,6 +55,7 @@ namespace Pomp.AgentClients
         internal AcpEditGate? EditGate { get; }
         internal bool HasControls => _control != null;
         private readonly AcpClient? _desktopClient;
+        private readonly AcpClient? _sessionClient;
         internal string? DesktopScope { get; }
         private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0) { ExclusiveAddressUse = true };
         private readonly HttpListener _http;
@@ -70,7 +71,7 @@ namespace Pomp.AgentClients
             Action<string, string>? onToolCall = null, (string Root, Func<OmpApprovalMode?> Mode)? approvals = null,
             Func<bool>? blockSubagents = null, Func<AcpToolPolicy>? toolPolicy = null,
             Func<bool>? readOnlyRun = null, Func<ISet<string>?>? disabledTools = null, ToolFileRoots roots = default,
-            Func<bool>? isolatedCoordinator = null)
+            Func<bool>? isolatedCoordinator = null, AcpClient? sessionClient = null)
         {
             _registry = registry;
             _hostReads = new AcpHostReads(registry);
@@ -80,6 +81,7 @@ namespace Pomp.AgentClients
             _turnToken = turnToken;
             _control = control;
             _desktopClient = desktopClient;
+            _sessionClient = sessionClient ?? desktopClient;
             _onToolCall = onToolCall;
             _toolPolicy = toolPolicy;
             _readOnlyRun = readOnlyRun;
@@ -102,7 +104,7 @@ namespace Pomp.AgentClients
                     _listener.Start(32);
                     EditGate = new AcpEditGate(((IPEndPoint)_listener.LocalEndpoint).Port, policy.Root, name =>
                         _turnToken().IsCancellationRequested || !_allowed(name) ? null : policy.Mode(),
-                        roots, _hostReads, blockSubagents, toolPolicy, readOnlyRun, disabledTools, isolatedCoordinator);
+                        roots, _hostReads, blockSubagents, toolPolicy, readOnlyRun, disabledTools, isolatedCoordinator, HasControls);
                     // The parent already gated delegation. Workers cannot request their own edit plan.
                     if (!HasControls) EditGate.Permit();
                 }

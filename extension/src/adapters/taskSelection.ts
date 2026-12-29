@@ -41,7 +41,20 @@ async function catalog(workspace: WorkspaceManager, token: vscode.CancellationTo
     const group = operation === 'build' ? vscode.TaskGroup.Build : vscode.TaskGroup.Test;
     return local.filter(task => task.group?.id === group.id || (configured[operation] && matches(task, configured[operation])));
   }
-  return { document, configured, candidates };
+  return { document, configured, candidates, local };
+}
+
+/** Every task of the selected root, for the model to choose from. Never its command line or environment. */
+export async function allTasks(workspace: WorkspaceManager, token: vscode.CancellationToken) {
+  const { local } = await catalog(workspace, token);
+  return local.map(task => ({ name: label(task), group: task.group?.id, background: task.isBackground, detail: task.detail }));
+}
+
+export async function planTask(workspace: WorkspaceManager, name: string, token: vscode.CancellationToken) {
+  const { document, local } = await catalog(workspace, token);
+  const found = local.filter(task => matches(task, name));
+  if (found.length !== 1) throw new Error(`${found.length ? 'Ambiguous' : 'Unknown'} task: ${name}. Read the tasks view.`);
+  return { task: found[0], plan: taskPlan(found[0], document, workspace, true) };
 }
 
 export async function listTasks(workspace: WorkspaceManager, token: vscode.CancellationToken) {
@@ -55,8 +68,8 @@ export async function listTasks(workspace: WorkspaceManager, token: vscode.Cance
   return { language: document?.languageId, build: describe('build'), test: describe('test') };
 }
 
-function taskPlan(task: vscode.Task, document: vscode.TextDocument | undefined, workspace: WorkspaceManager) {
-  if (task.isBackground) throw new Error(t('Choose a finite task, not a background watcher.', '백그라운드 감시 작업이 아닌 종료되는 작업을 선택하세요.'));
+function taskPlan(task: vscode.Task, document: vscode.TextDocument | undefined, workspace: WorkspaceManager, background = false) {
+  if (task.isBackground && !background) throw new Error(t('Choose a finite task, not a background watcher.', '백그라운드 감시 작업이 아닌 종료되는 작업을 선택하세요.'));
   if (vscode.window.activeTextEditor && !document) throw new Error(t('Select a file in the active POMP workspace before running a task.', '작업을 실행하기 전에 현재 POMP 작업 영역의 파일을 선택하세요.'));
   if (document) workspace.path(document.uri.fsPath, true);
   const execution = task.execution;

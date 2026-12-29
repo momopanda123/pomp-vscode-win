@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Pomp.AgentClients;
 using Pomp.Bridge;
 using Pomp.Diagnostics;
 using Pomp.Features;
@@ -84,6 +85,15 @@ namespace Pomp.Hosting
             }
             var tools = NativeWorkerTools(role, definition);
             var disabled = WorkerDisabledTools();
+            // The editor's tools act on the workspace itself: a worker in an isolated copy would read and change the wrong files.
+            var editorTools = new List<HostToolDefinition>();
+            if (workRoot == null)
+            {
+                var reads = new AcpHostReads(_registry);
+                if (role?.Tools == "readOnly") tools!.UnionWith(_registry.GetDefinitions().Select(tool => tool.Name).Where(name => SharedHostTools.ForWorker(name) && reads.Contains(name)));
+                editorTools.AddRange(_registry.GetDefinitions().Where(tool => tool.Hidden != true && SharedHostTools.ForWorker(tool.Name) &&
+                    tools?.Contains(tool.Name) != false && !disabled.Contains(tool.Name) && (!readOnly || reads.Contains(tool.Name))));
+            }
             tools?.ExceptWith(disabled);
             var offServers = disabled.Where(name => name.StartsWith(McpToggle, StringComparison.OrdinalIgnoreCase)).Select(name => name.Substring(McpToggle.Length)).ToArray();
             // ast_edit only stages a change; these two finish it.
@@ -102,7 +112,6 @@ namespace Pomp.Hosting
             var id = Guid.NewGuid().ToString("N");
             var directory = WorkerDirectories.New(_environment.DataDirectory, _hostProcessId, id);
             var blocked = _settings.BlockOmpNetworkTools;
-            var guarded = tools != null || alias || blocked || offServers.Length != 0;
             var resolution = await _installer.EnsureInstalledAsync(_settings.OmpExecutablePath, stop).ConfigureAwait(false);
             var prompting = false;
             var owner = EditorSessionContext;
@@ -118,7 +127,8 @@ namespace Pomp.Hosting
             var assigned = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             try
             {
-                var launch = NativeWorkerLaunch(resolution.Path!, directory, root, workRoot ?? root, model, level, guarded, blocked, disabled, modelRoles, edits != null, seat != null);
+                var launch = NativeWorkerLaunch(resolution.Path!, directory, root, workRoot ?? root, model, level, blocked, disabled, modelRoles, edits != null,
+                    editorTools.Select(tool => tool.Name).Concat(seat == null ? Array.Empty<string>() : new[] { HostControlTools.TeamMessage }).ToArray());
                 if (editorState != null)
                 {
                     editorState.SetDirectory(directory);
@@ -130,7 +140,7 @@ namespace Pomp.Hosting
                 launch.Environment["POMP_PRE_EDIT_MODE"] = "block";
                 RequireCurrent();
                 var done = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-                var admission = guarded ? new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously) : null;
+                var admission = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 string? answer = null, selected = null;
                 var settling = false;
                 string? activeMessage = null;
@@ -143,12 +153,12 @@ namespace Pomp.Hosting
                 {
                     if (stop.IsCancellationRequested || done.Task.IsCompleted) return;
                     var json = frame.Json;
-                    if (seat != null && frame.Type == OmpFrameTypes.HostToolCall)
+                    if (frame.Type == OmpFrameTypes.HostToolCall)
                     {
-                        CallAsync(frame.As<HostToolCallFrame>()).Forget(_logger, "team message");
+                        CallAsync(frame.As<HostToolCallFrame>()).Forget(_logger, "worker tool call");
                         return;
                     }
-                    if (seat != null && frame.Type == OmpFrameTypes.HostToolCancel)
+                    if (frame.Type == OmpFrameTypes.HostToolCancel)
                     {
                         _dispatcher.HandleCancel(frame.As<HostToolCancelFrame>(), connection);
                         return;
@@ -163,7 +173,7 @@ namespace Pomp.Hosting
                                 HandleDiskEditHold(frame.As<ExtensionUiRequestFrame>(), connection, edits)) return;
                         }
                         if (method == OmpUiMethods.Notify && json.GetString("message") == "pomp-native-worker:" + id)
-                            admission?.TrySetResult(true);
+                            admission.TrySetResult(true);
                         else if (method == OmpUiMethods.Cancel)
                             CancelOmpRequest(id + ":" + json.GetString("targetId"), connection);
                         else if (ExpectsUiAnswer(method))
@@ -289,14 +299,23 @@ namespace Pomp.Hosting
                     catch (Exception ex) when (ex is JsonException or OmpBridgeException or IOException or OperationCanceledException or InvalidOperationException)
                     { done.TrySetResult(null); }
                 }
-                Task CallAsync(HostToolCallFrame call) => _dispatcher.HandleInternalCallAsync(call, connection,
-                    (reply, cancel) => connection.SendFrameAsync(reply, cancel), TeamMessageAsync);
+                async Task CallAsync(HostToolCallFrame call)
+                {
+                    // The dispatcher asks for the approval and applies the project's rules, as for the chat's own calls.
+                    var editor = Volatile.Read(ref prompting) && Current() && editorTools.Any(tool => tool.Name == call.ToolName) && !WorkerToolDisabled(call.ToolName);
+                    if (editor && call.ToolName == "report_review_findings") _codeReview?.NoteReporter(call.ToolCallId, role?.Name ?? CurrentReviewReporter());
+                    var running = _dispatcher.HandleInternalCallAsync(call, connection, (reply, cancel) => connection.SendFrameAsync(reply, cancel),
+                        editor ? null : (Func<HostToolInvocation, CancellationToken, Task<HostToolResult>>)TeamMessageAsync);
+                    // The call is registered by now. A stopped worker leaves no approval open and nothing running.
+                    using (stop.Register(() => _dispatcher.HandleCancel(new HostToolCancelFrame { TargetId = call.Id }, connection)))
+                        await running.ConfigureAwait(false);
+                }
                 async Task<HostToolResult> TeamMessageAsync(HostToolInvocation invocation, CancellationToken cancel)
                 {
-                    if (!Current() || invocation.ToolName != HostControlTools.TeamMessage)
+                    if (seat == null || !Current() || invocation.ToolName != HostControlTools.TeamMessage)
                         return HostToolResult.Error("This tool is not available to a POMP worker.");
                     using var sending = CancellationTokenSource.CreateLinkedTokenSource(stop, cancel);
-                    try { return await SendTeamMessageAsync(seat!, invocation, sending.Token).ConfigureAwait(false); }
+                    try { return await SendTeamMessageAsync(seat, invocation, sending.Token).ConfigureAwait(false); }
                     catch (OperationCanceledException) when (stop.IsCancellationRequested) { return HostToolResult.Error("The POMP worker was stopped."); }
                 }
                 static string? ModelName(JObject? value) => value.GetString("provider") is string provider && value.GetString("id") is string name &&
@@ -307,7 +326,7 @@ namespace Pomp.Hosting
                     () => Guid.NewGuid().ToString("N"), Frame, _ => { });
                 using var owned = connection;
                 connection.Start();
-                var hostTools = seat == null ? Array.Empty<HostToolDefinition>() : new[] { HostControlTools.TeamMessageTool(seat.Bus.Teammates(seat.Name)) };
+                var hostTools = seat == null ? editorTools : editorTools.Append(HostControlTools.TeamMessageTool(seat.Bus.Teammates(seat.Name))).ToList();
                 var handshake = await connection.HandshakeAsync(hostTools, launch.HandshakeTimeout, stop).ConfigureAwait(false);
                 var state = handshake.State;
                 selected = ModelName(state?["model"] as JObject);
@@ -318,23 +337,23 @@ namespace Pomp.Hosting
                     throw new InvalidOperationException(NativeWorkerPolicyError);
                 var commands = await connection.SendCommandAsync(new JObject { ["type"] = OmpCommandTypes.GetAvailableCommands }, _options.PromptTimeout, stop).ConfigureAwait(false);
                 if (!HasExtensionCommand(commands, "pomp-permissions") || !HasExtensionCommand(commands, "pomp-guard") ||
-                    guarded && !HasExtensionCommand(commands, "pomp-native-worker"))
+                    !HasExtensionCommand(commands, "pomp-native-worker"))
                     throw new InvalidOperationException(NativeWorkerPolicyError);
-                if (guarded)
+                // Also for a worker with every tool: the module keeps eval's agent() and workpool() from starting subagents.
+                var settings = new JObject { ["id"] = id };
+                if (tools != null) settings["tools"] = new JArray(tools);
+                if (alias) settings["alias"] = model;
+                if (offServers.Length != 0) settings["offServers"] = new JArray(offServers);
+                var command = OmpCommands.Prompt("/pomp-native-worker " + Convert.ToBase64String(Encoding.UTF8.GetBytes(settings.ToString(Formatting.None))));
+                var configured = await connection.SendCommandAsync(command, _options.PromptTimeout, stop).ConfigureAwait(false);
+                // rpc-ui acknowledges prompt delivery before the extension command has necessarily run.
+                // Wait for its private receipt, not merely a successful enqueue, before sending any work.
+                using (var receipt = CancellationTokenSource.CreateLinkedTokenSource(stop))
                 {
-                    var settings = new JObject { ["id"] = id };
-                    if (tools != null) settings["tools"] = new JArray(tools);
-                    if (alias) settings["alias"] = model;
-                    if (offServers.Length != 0) settings["offServers"] = new JArray(offServers);
-                    var command = OmpCommands.Prompt("/pomp-native-worker " + Convert.ToBase64String(Encoding.UTF8.GetBytes(settings.ToString(Formatting.None))));
-                    var configured = await connection.SendCommandAsync(command, _options.PromptTimeout, stop).ConfigureAwait(false);
-                    // rpc-ui acknowledges prompt delivery before the extension command has necessarily run.
-                    // Wait for its private receipt, not merely a successful enqueue, before sending any work.
-                    using var receipt = CancellationTokenSource.CreateLinkedTokenSource(stop);
                     receipt.CancelAfter(launch.HandshakeTimeout);
                     try
                     {
-                        if (!configured.Success || await Task.WhenAny(admission!.Task, connection.Completion).WithCancellation(receipt.Token).ConfigureAwait(false) != admission.Task)
+                        if (!configured.Success || await Task.WhenAny(admission.Task, connection.Completion).WithCancellation(receipt.Token).ConfigureAwait(false) != admission.Task)
                             throw new InvalidOperationException(NativeWorkerPolicyError);
                     }
                     catch (OperationCanceledException) when (!stop.IsCancellationRequested) { throw new InvalidOperationException(NativeWorkerPolicyError); }
@@ -428,7 +447,7 @@ namespace Pomp.Hosting
         }
 
         private OmpLaunchOptions NativeWorkerLaunch(string engine, string directory, string policyRoot, string root, string model, string? thinking,
-            bool guarded, bool blockNetwork, IReadOnlyCollection<string> disabledTools, IReadOnlyDictionary<string, string> modelRoles, bool trackEdits, bool teamMessage)
+            bool blockNetwork, IReadOnlyCollection<string> disabledTools, IReadOnlyDictionary<string, string> modelRoles, bool trackEdits, IReadOnlyCollection<string> hostTools)
         {
             var data = Path.GetFullPath(_environment.DataDirectory);
             var launch = new OmpLaunchOptions { ExecutablePath = engine, WorkingDirectory = Path.Combine(data, "workspace"), HandshakeTimeout = _options.EngineStartTimeout };
@@ -438,15 +457,15 @@ namespace Pomp.Hosting
             var disabled = new HashSet<string>(StringComparer.Ordinal);
             var disabledExtensions = new HashSet<string>(StringComparer.Ordinal);
             var hasRetryMaxRetries = false;
-            var allowTeamMessage = teamMessage;
+            var allowed = new HashSet<string>(hostTools, StringComparer.Ordinal);
             foreach (var file in new[] { OmpConfigLayers.UserConfigPath(_options.UserHome, profile, launch.WorkingDirectory), OmpConfigLayers.ProjectConfigPath(policyRoot) })
             {
                 var values = OmpConfigLayers.Read(file, _logger, requireComplete: true);
                 disabled.UnionWith(values.DisabledProviders);
                 disabledExtensions.UnionWith(values.DisabledExtensions);
                 hasRetryMaxRetries |= values.HasRetryMaxRetries;
-                // The overlay wins over both files: a deny (or a question) the user wrote for team_message must stay.
-                allowTeamMessage &= !values.ToolPolicies.Contains(HostControlTools.TeamMessage);
+                // The overlay wins over both files: a deny (or a question) the user wrote for one of these tools must stay.
+                allowed.ExceptWith(values.ToolPolicies);
             }
             var offServers = disabledTools.ToLookup(name => name.StartsWith(McpToggle, StringComparison.OrdinalIgnoreCase));
             // "mcp:<server>" is also omp's own id of an MCP server: it is not even connected.
@@ -455,7 +474,7 @@ namespace Pomp.Hosting
             // A private worker has no conversation guard. A help://eval mention can switch on a
             // prelude despite its startup setting, so deny both control tools at invocation too. The tools switched off in the
             // conversation are denied the same way: omp asks the host about none of the ones that only read.
-            AtomicFile.WriteAllText(overlay, OmpOverlayWriter.Build(allowTeamMessage ? new[] { HostControlTools.TeamMessage } : Array.Empty<string>(),
+            AtomicFile.WriteAllText(overlay, OmpOverlayWriter.Build(allowed,
                 (blockNetwork ? OmpNetworkTools.Names : new[] { "browser" }).Concat(offServers[false]),
                 new ComputerUseOptions(ComputerUsePolicy.Off, browser: false, confirmReads: false),
                 textQuestionsOnly: true, extendedContext: ExtendedContextSetting, modelRoles: modelRoles, disabledExtensions: disabledExtensions,
@@ -473,7 +492,7 @@ namespace Pomp.Hosting
             }
             Load("permissions");
             Load("pre-edit");
-            if (guarded) Load("native-worker");
+            Load("native-worker");
             if (trackEdits) Load("live-edits");
             foreach (var pair in _providerCredentials.GetLaunchEnvironment())
                 if (!pair.Key.StartsWith("POMP_", StringComparison.OrdinalIgnoreCase)) launch.Environment[pair.Key] = pair.Value;
@@ -491,8 +510,8 @@ namespace Pomp.Hosting
             launch.Environment["POMP_NATIVE_POLICY_ROOT"] = policyRoot;
             launch.Environment["POMP_STATE_DIR"] = directory;
             EngineEnvironment.Apply(launch, _environment, _options, profile);
-            // Extension texts name only these host tools: a worker never has the tab's editor tools. Apply clears the list.
-            launch.Environment["POMP_HOST_TOOLS"] = teamMessage ? HostControlTools.TeamMessage : "";
+            // Extension texts name only these host tools. Apply clears the list.
+            launch.Environment["POMP_HOST_TOOLS"] = string.Join(",", hostTools);
             launch.Environment["POMP_NETWORK"] = blockNetwork ? "block" : "allow";
             launch.Environment["PI_AUTO_QA"] = "0";
             launch.Environment["OMP_DAEMON_DIR"] = Path.Combine(directory, "daemon");

@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Weryfikacja dowodów i dodanie do Kontroli kodu",
   "toolHelp.run_terminal": "Uruchomienie śledzonego polecenia terminala",
   "toolHelp.terminal_status": "Stan i dane wyjściowe zadania terminala",
+  "toolHelp.vscode_state": "Stan VS Code: karty, rozszerzenia, ustawienia i zadania",
+  "toolHelp.run_vscode_command": "Uruchomienie polecenia VS Code",
+  "toolHelp.vscode_action": "Zmiana ustawienia VS Code, uruchomienie zadania lub debugowania",
   "toolHelp.interactive_terminal": "Dane wejściowe i wyjściowe terminala interaktywnego",
   "toolHelp.run_sandboxed_command": "Uruchomienie polecenia w izolowanym kontenerze Windows AppContainer",
   "toolHelp.pomp_settings": "Ścieżki ustawień, opcje i skróty POMP",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Potwierdzanie poprzedniej konwersacji",
   "recovery.retry": "Ponów odzyskiwanie",
   "recovery.openHistory": "Otwórz historię",
-  "recovery.new": "Nowa konwersacja"
+  "recovery.new": "Nowa konwersacja",
+  "mode.workersResize": "Wysokość listy podmodeli",
+  "bubble.forward": "Przekaż",
+  "forward.intro": "Kontynuuj pracę z tej konwersacji.",
+  "forward.request": "Prośba",
+  "forward.answer": "Odpowiedź",
+  "toolHelp.chat_sessions": "Lista, odczyt i wiadomości do innych konwersacji według identyfikatora sesji"
 }

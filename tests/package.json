@@ -1,8 +1,0 @@
-{
-  "name": "pomp-vscode-tests",
-  "private": true,
-  "type": "module",
-  "devDependencies": {
-    "puppeteer-core": "^25.12.0"
-  }
-}

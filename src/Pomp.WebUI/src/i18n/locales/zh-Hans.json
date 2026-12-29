@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "核实依据并添加到代码检查",
   "toolHelp.run_terminal": "运行受跟踪的终端命令",
   "toolHelp.terminal_status": "终端作业状态和输出",
+  "toolHelp.vscode_state": "VS Code 状态：选项卡、扩展、设置和任务",
+  "toolHelp.run_vscode_command": "运行 VS Code 命令",
+  "toolHelp.vscode_action": "更改 VS Code 设置、运行任务或启动调试",
   "toolHelp.interactive_terminal": "交互式终端输入和输出",
   "toolHelp.run_sandboxed_command": "在隔离的 Windows AppContainer 中运行命令",
   "toolHelp.pomp_settings": "POMP 设置路径、选项和快捷键",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "正在确认之前的对话",
   "recovery.retry": "重试恢复",
   "recovery.openHistory": "打开历史记录",
-  "recovery.new": "新建对话"
+  "recovery.new": "新建对话",
+  "mode.workersResize": "子模型列表高度",
+  "bubble.forward": "转交",
+  "forward.intro": "请接着完成此对话中的工作。",
+  "forward.request": "请求",
+  "forward.answer": "回答",
+  "toolHelp.chat_sessions": "按会话 ID 列出、读取其他对话并发送消息"
 }

@@ -1,7 +1,7 @@
 {
   "name": "pomp-webui",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.8.1",
   "author": "deanpinb@gmail.com",
   "description": "Offline chat webview for the POMP VS Code extension",
   "type": "module",

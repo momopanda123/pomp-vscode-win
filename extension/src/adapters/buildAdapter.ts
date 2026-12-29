@@ -24,7 +24,12 @@ class OutputBuffer {
   }
 }
 
-async function runTask(task: vscode.Task, token: vscode.CancellationToken, output: OutputBuffer, started: () => void) {
+function alive(pid: number) {
+  try { process.kill(pid, 0); return true; }
+  catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }
+}
+
+async function runTask(task: vscode.Task, token: vscode.CancellationToken, output: Pick<OutputBuffer, 'append'>, started: () => void, awaitStop = false) {
   const running = vscode.tasks.taskExecutions;
   if (running.some(e => e.task.name === task.name && e.task.source === task.source)) throw new Error(t('This task is already running.', '이미 실행 중인 작업이에요.'));
   if (token.isCancellationRequested) throw new vscode.CancellationError();
@@ -38,7 +43,21 @@ async function runTask(task: vscode.Task, token: vscode.CancellationToken, outpu
     if (!owned) completed.set(execution, exitCode);
     else if (execution === owned) ended.fire(exitCode);
   }
+  // VS Code 1.95 can miss the end of a process in a terminal that an earlier task left open. Its exit code is unknown then.
+  const watches: NodeJS.Timeout[] = [];
+  function follow(execution: vscode.TaskExecution, pid: number) {
+    let gone = 0;
+    const watch = setInterval(() => {
+      if (owned && execution !== owned) return clearInterval(watch);
+      if (alive(pid) || ++gone < 5) return;
+      clearInterval(watch);
+      execution.terminate(); // or the task counts as running for good
+      finish(execution);
+    }, 1000);
+    watches.push(watch);
+  }
   const subscriptions = [vscode.tasks.onDidEndTaskProcess(e => finish(e.execution, e.exitCode)),
+    vscode.tasks.onDidStartTaskProcess(e => { if (e.execution.task.name === task.name && e.execution.task.source === task.source) follow(e.execution, e.processId); }),
     vscode.tasks.onDidEndTask(e => { if (!completed.has(e.execution)) finish(e.execution); })];
   try {
     owned = await vscode.tasks.executeTask(task);
@@ -49,13 +68,19 @@ async function runTask(task: vscode.Task, token: vscode.CancellationToken, outpu
     return await new Promise<number | undefined>((resolve, reject) => {
       subscriptions.push(ended.event(resolve), token.onCancellationRequested(() => {
         owned?.terminate();
-        reject(new vscode.CancellationError());
+        if (!awaitStop) reject(new vscode.CancellationError());
       }));
     });
   } finally {
+    watches.forEach(clearInterval);
     for (const disposable of subscriptions) disposable.dispose();
     ended.dispose();
   }
+}
+
+/** Any task, not only a build or test: it may run until it is stopped, and does not occupy the build queue. A stopped task has ended once this returns. */
+export function startTask(host: HostClient, task: vscode.Task, token: vscode.CancellationToken) {
+  return runTask(task, token, host.output, () => undefined, true);
 }
 
 async function runDotnet(host: HostClient, build: Build, token: vscode.CancellationToken, output: OutputBuffer) {

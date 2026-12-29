@@ -9,6 +9,16 @@ using Pomp.Permissions;
 using Pomp.Internal;
 namespace Pomp.Features
 {
+    /// <summary>The project execution policy for tools a host adds outside the shared catalog.</summary>
+    public static class HostExecutionPolicy
+    {
+        public static void Require(string root, string tool, Newtonsoft.Json.Linq.JObject args)
+        {
+            ProjectExecutionPolicy.ThrowIfIsolationRequired(root);
+            ProjectExecutionPolicy.RequireTool(root, tool, args);
+        }
+    }
+
     /// <summary>
     /// Optional project tool policy (<c>.pomp/permissions.json</c>): when present it is default-deny and only narrows what the
     /// normal approvals allow. Knowledge file reservations apply with or without a policy. Never an OS isolation guarantee.

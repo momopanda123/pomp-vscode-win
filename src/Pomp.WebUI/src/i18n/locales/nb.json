@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Kontroller bevis og legg til i Kodekontroll",
   "toolHelp.run_terminal": "Kjør terminalkommando med sporing",
   "toolHelp.terminal_status": "Status og utdata for terminaljobb",
+  "toolHelp.vscode_state": "VS Code-status: faner, utvidelser, innstillinger og oppgaver",
+  "toolHelp.run_vscode_command": "Kjør en VS Code-kommando",
+  "toolHelp.vscode_action": "Endre VS Code-innstilling, kjør oppgave eller feilsøking",
   "toolHelp.interactive_terminal": "Inndata og utdata for interaktiv terminal",
   "toolHelp.run_sandboxed_command": "Kjør kommando i isolert Windows AppContainer",
   "toolHelp.pomp_settings": "Baner, alternativer og hurtigtaster for POMP-innstillinger",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Bekrefter den forrige samtalen",
   "recovery.retry": "Prøv gjenoppretting på nytt",
   "recovery.openHistory": "Åpne loggen",
-  "recovery.new": "Ny samtale"
+  "recovery.new": "Ny samtale",
+  "mode.workersResize": "Høyde på undermodellisten",
+  "bubble.forward": "Videresend",
+  "forward.intro": "Fortsett arbeidet fra denne samtalen.",
+  "forward.request": "Forespørsel",
+  "forward.answer": "Svar",
+  "toolHelp.chat_sessions": "List opp, les og send meldinger til andre samtaler med økt-ID"
 }

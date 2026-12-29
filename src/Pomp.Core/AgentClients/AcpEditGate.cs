@@ -15,6 +15,23 @@ using Pomp.Tools;
 
 namespace Pomp.AgentClients
 {
+    /// <summary>
+    /// The registry tools that agents without the main omp engine may use, by name so that a new tool is a decision. Not here:
+    /// <c>interactive_terminal</c>, which that engine carries out, and the project file removal.
+    /// </summary>
+    internal static class SharedHostTools
+    {
+        /// <summary>For a delegated worker as well: nothing here belongs to one conversation's turn.</summary>
+        internal static bool ForWorker(string name) => name != HostToolNames.RemoveProjectFile && HostToolNames.All.Contains(name) ||
+            name is "search_codebase" or "remember_code_summary" or "review_source" or "report_review_findings" or "installed_skills"
+                or "run_terminal" or "terminal_status" or "run_sandboxed_command" or "pomp_settings"
+                or "vscode_state" or "run_vscode_command" or "vscode_action";
+
+        /// <summary>For the agent the user talks to: also what reads its context, shows a card in its reply or manages the user's own files on request.</summary>
+        internal static bool ForChat(string name) => ForWorker(name) ||
+            name == "build_codebase_context" || AcpMcpServer.IsChatOnlyHostTool(name);
+    }
+
     // Discovery, the CLI hook and cached MCP calls must agree about what this host can do without executing code.
     internal readonly struct AcpHostReads
     {
@@ -33,6 +50,7 @@ namespace Pomp.AgentClients
             name is HostToolNames.GetEditorContext or HostToolNames.ReadBuffer or HostToolNames.QuerySolution
                 or HostToolNames.ReadErrorList or HostToolNames.ReadOutputWindow or HostToolNames.ListBreakpoints
                 or HostToolNames.GetDebugState or HostToolNames.ListBookmarks or "search_codebase" or "build_codebase_context"
+                or "review_source" or "installed_skills" or "terminal_status" or "pomp_settings" or "present_case_feedback" or "vscode_state"
                 or AcpControlTools.Todo;
     }
 
@@ -42,7 +60,7 @@ namespace Pomp.AgentClients
         internal const string Reason = "Choose an edit plan with pomp-vs.choose_edit_plan before making changes, running commands or delegating.";
         private const string Unavailable = "{\"decision\":\"deny\",\"reason\":\"POMP could not verify permission for this tool call.\"}";
         private const string PlanRequired = "{\"decision\":\"deny\",\"reason\":\"" + Reason + "\"}";
-        private const string SubagentsBlocked = "{\"decision\":\"deny\",\"reason\":\"This team allows only its configured members.\"}";
+        private const string SubagentsBlocked = "{\"decision\":\"deny\",\"reason\":\"This request delegates only through its configured workers: use pomp-vs delegate_task or run_team.\"}";
         private const string GateDirectoryBlocked = "{\"decision\":\"deny\",\"reason\":\"POMP internal hook directory cannot be modified.\"}";
         private const string Ask = "{\"decision\":\"force_ask\"}";
         private const string Automatic = "{\"decision\":\"auto_approve\"}";
@@ -72,6 +90,7 @@ namespace Pomp.AgentClients
         private readonly Func<AcpToolPolicy>? _toolPolicy;
         private readonly Func<bool>? _readOnlyRun;
         private readonly Func<ISet<string>?>? _disabledTools;
+        private readonly bool _hasControls;
         private volatile bool _permitted;
         internal bool Permitted => _permitted;
         internal void Permit() => _permitted = true;
@@ -82,8 +101,9 @@ namespace Pomp.AgentClients
 
         // The registry is bound to the live editor workspace, not the CLI's cwd.
         // Even read_buffer and search_codebase would give an isolated member the wrong files.
-        internal bool AllowsHost(string host) => !IsolatedWorker && (!IsolatedCoordinator || HostReads.Contains(host) ||
-            AcpControlTools.OnlyWaits(host) || host is "task_status" or "run_team");
+        internal bool AllowsHost(string host) => !IsolatedWorker &&
+            (!AcpMcpServer.IsChatOnlyHostTool(host) || _hasControls) &&
+            (!IsolatedCoordinator || HostReads.Contains(host) || AcpControlTools.OnlyWaits(host) || host is "task_status" or "run_team");
 
         internal string? CheckPolicy(string name, string? host, JObject call)
         {
@@ -119,6 +139,11 @@ namespace Pomp.AgentClients
         // decision. Recheck on both sides of the UI prompt. Never turn a denial into Ask.
         internal bool AllowsPermission(JObject call, string? trackedName = null)
         {
+            // A title is too little to allow a call by, but enough to refuse one.
+            if (_blockSubagents?.Invoke() == true && new[] { call.GetString("name"), trackedName, call.GetString("title") }
+                .Any(name => name != null && AcpToolPolicy.IsSubagentTool(name))) return false;
+            if (!_hasControls && AcpToolPolicy.PermissionHostTool(call, trackedName) is { Host: var host } && AcpMcpServer.IsChatOnlyHostTool(host))
+                return false;
             if (!IsolatedWorker && !IsolatedCoordinator) return !AcpToolPolicy.TargetsKnowledge(_policyRoot, call, _roots);
             var tool = AcpToolPolicy.PermissionCall(call, trackedName)
                 ?? (!IsolatedWorker && AcpToolPolicy.IsChooseEditPlanPermission(call, trackedName)
@@ -161,6 +186,8 @@ namespace Pomp.AgentClients
                 return Deny("Use the isolated work tree's native file tools only for workspace access. Editor tools target the original workspace.");
             if (IsolatedCoordinator && (host != null ? !AllowsHost(host) : !AcpToolPolicy.IsAgyReadTool(name, call.GetString("action"))))
                 return Deny("An isolated team's coordinator is read-only. Only run_team can start work in the isolated copy.");
+            if (!_hasControls && host != null && AcpMcpServer.IsChatOnlyHostTool(host))
+                return Deny("This POMP tool is only available in the main conversation.");
             if (_blockSubagents?.Invoke() == true && AcpToolPolicy.IsSubagentTool(name))
                 return SubagentsBlocked;
 
@@ -176,12 +203,12 @@ namespace Pomp.AgentClients
 
             // POMP dispatches these through its own gates. Do not ask twice, and never use an edit
             // proposal to grant desktop access. Delegation, unlike a VS tool, starts work directly.
-            if (host != null && (HostReads.Contains(host) || AcpControlTools.OnlyWaits(host) || host == AcpControlTools.Computer))
+            if (host != null && (HostReads.Contains(host) || AcpControlTools.OnlyWaits(host) || host == AcpControlTools.Computer || AcpMcpServer.IsChatOnlyHostTool(host)))
                 return Automatic;
             if (host == "task_status" && IsolatedCoordinator) return Automatic;
             if (!Permitted) return PlanRequired;
             if (host is "delegate_task" or "run_team") return mode == OmpApprovalMode.Yolo ? Automatic : Ask;
-            if (host != null && (HostToolNames.All.Contains(host) || host is "task_status" or "task_cancel")) return Automatic;
+            if (host != null && (SharedHostTools.ForChat(host) || host is "task_status" or "task_cancel")) return Automatic;
 
             if (AcpToolPolicy.FileMutationKind(name) != null)
             {
@@ -296,7 +323,8 @@ namespace Pomp.AgentClients
             Func<AcpToolPolicy>? toolPolicy = null,
             Func<bool>? readOnlyRun = null,
             Func<ISet<string>?>? disabledTools = null,
-            Func<bool>? isolatedCoordinator = null)
+            Func<bool>? isolatedCoordinator = null,
+            bool hasControls = false)
         {
             _policyRoot = root;
             _roots = roots;
@@ -309,6 +337,7 @@ namespace Pomp.AgentClients
             _toolPolicy = toolPolicy;
             _readOnlyRun = readOnlyRun;
             _disabledTools = disabledTools;
+            _hasControls = hasControls;
             using (var random = RandomNumberGenerator.Create()) random.GetBytes(Key);
             var hook = new JObject
             {

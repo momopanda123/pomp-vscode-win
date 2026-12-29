@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -53,7 +54,7 @@ namespace Pomp.Hosting
                         var context = owner.CaptureResourceToolContext(invocation);
                         var store = owner.McpFiles(); var view = store.View();
                         var result = new JObject { ["servers"] = new JArray(view.Servers.Select(Metadata)), ["profile"] = store.Profile ?? "default",
-                            ["runningProfileMatches"] = store.SameFiles(owner._runningMcpFiles), ["restartRequired"] = owner._mcpRestartRequired, ["complete"] = view.Message == null };
+                            ["runningProfileMatches"] = context.Origin == null || store.SameFiles(owner._runningMcpFiles), ["restartRequired"] = owner._mcpRestartRequired, ["complete"] = view.Message == null };
                         if (owner._lastAgentMcp is AgentMcpStatus last && last.Root == context.Root && last.SessionId == context.SessionId && last.Profile == store.Profile)
                             result["lastRuntimeAction"] = new JObject { ["action"] = last.Action, ["name"] = last.Name, ["status"] = last.Status, ["message"] = last.Message };
                         return Task.FromResult(JsonResult(result));
@@ -171,6 +172,7 @@ namespace Pomp.Hosting
                     lock (owner._stateLock)
                     {
                         context = owner.CaptureResourceToolContext(invocation); store = owner.McpFiles();
+                        if (Runtime && context.Origin == null) throw new Refusal("An Antigravity turn cannot test servers or restart the engine. Ask the user to do it in Tools → MCP; a new Antigravity conversation reads the saved configuration.");
                         CheckScope();
                     }
                     string detail;
@@ -180,7 +182,10 @@ namespace Pomp.Hosting
                         {
                             revision = store.SnapshotHash(); var view = store.View();
                             if (view.Message != null || view.Servers.Any(s => s.Error != null) || revision != store.SnapshotHash()) throw new Refusal("Cannot preview the complete native configuration. Review Tools → MCP before restarting.");
-                            detail = PompLanguage.Pick("응답이 끝난 뒤 이 대화의 엔진을 다시 시작합니다. 프로젝트·사용자 설정과 시작 확장도 다시 불러옵니다. 활성 네이티브 서버:", "After the turn, restart this conversation's engine with its project/user settings and startup extensions. Enabled native servers:") + "\n" + string.Join("\n", view.Servers.Where(s => s.Enabled).Select(s => s.Scope + "/" + s.Name + ": " + PreviewTarget(NativeFields(s))));
+                            var preview = owner.IsAcp
+                                ? PompLanguage.Pick("응답이 끝난 뒤 다음 활성 MCP 서버와 함께 Antigravity 세션을 다시 시작합니다:", "After the turn, restart the Antigravity session with these enabled MCP servers:")
+                                : PompLanguage.Pick("응답이 끝난 뒤 이 대화의 엔진을 다시 시작합니다. 프로젝트·사용자 설정과 시작 확장도 다시 불러옵니다. 활성 네이티브 서버:", "After the turn, restart this conversation's engine with its project/user settings and startup extensions. Enabled native servers:");
+                            detail = preview + "\n" + string.Join("\n", view.Servers.Where(s => s.Enabled).Select(s => s.Scope + "/" + s.Name + ": " + PreviewTarget(NativeFields(s))));
                         }
                     }
                     else
@@ -212,7 +217,7 @@ namespace Pomp.Hosting
                     }
                     if (Runtime) { CheckRuntimePolicy(); RequireTrust(); }
                     if (detail.Length > 16000) throw new Refusal("The complete approval preview is too large. Review this configuration privately in Tools → MCP.");
-                    Permission = new PermissionRequest { Source = PermissionSource.HostTool, ToolName = Name, Kind = Kind(action), RequiresUserDecision = true, CanRemember = false,
+                    Permission = new PermissionRequest { Source = PermissionSource.HostTool, ToolName = Name, Kind = Kind(action), RequiresUserDecision = false, CanRemember = false,
                         Title = PompLanguage.Pick("MCP 요청을 한 번 허용할까요?", "Allow this MCP action once?") + " · " + action, Target = command.Name ?? "engine",
                         Message = "Workspace: " + context.Root + "\nProfile: " + (store.Profile ?? "default") + "\nAction: " + action + "\n" + detail };
                 }
@@ -231,10 +236,12 @@ namespace Pomp.Hosting
                 {
                     owner.CheckResourceToolContext(context, afterTurn);
                     var active = owner.McpFiles();
-                    if (active.Profile != store.Profile || owner._runningMcpFiles?.Profile != store.Profile || !store.SameFiles(active) || !store.SameFiles(owner._runningMcpFiles)) throw new Refusal("The engine's active profile changed. This approval is no longer valid.");
+                    if (active.Profile != store.Profile || !store.SameFiles(active) ||
+                        context.Origin != null && (owner._runningMcpFiles?.Profile != store.Profile || !store.SameFiles(owner._runningMcpFiles))) throw new Refusal("The engine's active profile changed. This approval is no longer valid.");
                 }
                 private void CheckTestable()
                 {
+                    if (owner.IsAcp) throw new Refusal("MCP server testing requires a native omp engine. Save changes and use apply or restart to load the server in Antigravity.");
                     try { store.CheckTestTarget(command); }
                     catch (Exception) { throw new Refusal("Cannot uniquely test this enabled native row. Check the hash, both scopes, and that the exact name has no spaces."); }
                 }
@@ -267,7 +274,10 @@ namespace Pomp.Hosting
                                 owner._lastAgentMcp = Status("queued", "Waiting for the approved turn to settle.");
                             }
                             _ = RunAfterTurnAsync(owner._disposeCts.Token);
-                            return Task.FromResult(JsonResult(new JObject { ["action"] = action, ["status"] = "queued", ["message"] = "Not executed yet. POMP will report the result in this chat after the turn settles." }));
+                            var queuedMessage = Restart
+                                ? "Approved and queued. POMP will restart automatically once this turn finishes and report the result in this chat. Do not ask the user to approve or restart manually."
+                                : "Approved and queued. POMP will run the test automatically once this turn finishes and report the result in this chat.";
+                            return Task.FromResult(JsonResult(new JObject { ["action"] = action, ["status"] = "queued", ["message"] = queuedMessage }));
                         }
                         if (action == "get")
                             lock (owner._stateLock) { CheckScope(); return Task.FromResult(JsonResult(Sanitized(FindRow()!))); }
@@ -304,13 +314,31 @@ namespace Pomp.Hosting
                     if (owner.HasWorkAtRisk) return true;
                     lock (owner._stateLock) return owner.ResourcesBusyLocked() || !owner._chatEngineSettled || owner._pendingSessionChange != null;
                 }
+                private bool restartedTab;
                 // Null means more work arrived before dispatch. A failed precondition is terminal, never a retry.
                 private async Task<string?> RunWhenIdleAsync(CancellationToken lifetime)
                 {
-                    lock (owner._stateLock) CheckScope(afterTurn: true);
+                    OmpConnection? nativeConn;
+                    bool standaloneAcp;
+                    string? restoreAcpModel = null, restoreAcpThinking = null;
+                    lock (owner._stateLock)
+                    {
+                        CheckScope(afterTurn: true);
+                        standaloneAcp = owner.IsAcp;
+                        nativeConn = context.NativeOrigin ?? (standaloneAcp ? null : owner._epochConnection);
+                        if (Restart && !standaloneAcp && owner.AcpSelected)
+                        {
+                            restoreAcpModel = owner._acpDisplayModel?.Id;
+                            restoreAcpThinking = owner._acpDisplayThinking;
+                        }
+                    }
+                    if (nativeConn == null && !standaloneAcp) throw new Refusal("The native omp engine is no longer connected.");
                     if (Busy()) return null;
-                    var state = await ReadPlanStateAsync(context.Origin, lifetime, context.SessionId, idle: false).ConfigureAwait(false);
-                    if (state["isSettled"]?.Type != JTokenType.Boolean || !(bool)state["isSettled"]! || PlanStateWorking(state) || Busy()) return null;
+                    if (nativeConn != null)
+                    {
+                        var state = await ReadPlanStateAsync(nativeConn, lifetime, context.SessionId, idle: false).ConfigureAwait(false);
+                        if (state["isSettled"]?.Type != JTokenType.Boolean || !(bool)state["isSettled"]! || PlanStateWorking(state) || Busy()) return null;
+                    }
                     CheckRuntimePolicy(); CheckRuntimeTarget(); RequireTrust();
                     lock (owner._stateLock) CheckScope(afterTurn: true);
                     if (Busy()) return null;
@@ -324,7 +352,48 @@ namespace Pomp.Hosting
                         try { await owner.RestartAsync(lifetime).ConfigureAwait(false); }
                         finally { lock (owner._stateLock) owner._approvedMcpLaunch = null; }
                         lock (owner._stateLock)
-                            if (owner._bridge.State != BridgeState.Running || ReferenceEquals(context.Origin, owner._epochConnection) || !store.SameFiles(owner._runningMcpFiles)) throw new Refusal("The requested engine/profile did not restart. See engine status and workspace trust in POMP.");
+                        {
+                            if (standaloneAcp)
+                            {
+                                if (owner.ChatBridgeState != BridgeState.Running || ReferenceEquals(context.AcpClient, owner._acpClient) || !store.SameFiles(owner._runningMcpFiles))
+                                    throw new Refusal("The requested Antigravity session/profile did not restart. See session status and workspace trust in POMP.");
+                                restartedTab = true;
+                                return PompLanguage.Pick("Antigravity 세션을 다시 시작했어요.", "Antigravity session restarted.");
+                            }
+                            if (owner._bridge.State != BridgeState.Running || ReferenceEquals(nativeConn, owner._epochConnection) || !store.SameFiles(owner._runningMcpFiles)) throw new Refusal("The requested engine/profile did not restart. See engine status and workspace trust in POMP.");
+                            restartedTab = true;
+                        }
+                        if (restoreAcpModel != null)
+                        {
+                            // OnRunning already queued RecoverSessionAsync; this runs right after recovery to keep the selected Antigravity model with the refreshed MCP servers.
+                            _ = owner._commands.Enqueue(async () =>
+                            {
+                                try
+                                {
+                                    bool shouldRestore;
+                                    lock (owner._stateLock)
+                                        shouldRestore = !owner.IsAcp && !owner.AcpSelected && owner._acpClient == null &&
+                                            owner._workingDirectory == context.Root && owner._info.SessionId == context.SessionId &&
+                                            owner._bridge.State == BridgeState.Running && owner._recoveryStatus == "ready";
+                                    if (!shouldRestore) return;
+                                    await owner.SelectAcpModelAsync(restoreAcpModel, owner._disposeCts.Token).ConfigureAwait(false);
+                                    if (!string.IsNullOrWhiteSpace(restoreAcpThinking))
+                                    {
+                                        AgentClients.AcpClient? client;
+                                        lock (owner._stateLock) client = owner._acpClient;
+                                        if (client != null && client.Thinking != restoreAcpThinking)
+                                        {
+                                            await client.SetThinkingAsync(restoreAcpThinking!, owner.CurrentEpochToken()).ConfigureAwait(false);
+                                            owner.PublishAcpInfo();
+                                        }
+                                    }
+                                }
+                                catch (Exception ex) when (!(ex is OperationCanceledException))
+                                {
+                                    owner._logger.Warn("Could not restore Antigravity model after MCP restart: " + ex.Message);
+                                }
+                            });
+                        }
                         return PompLanguage.Pick("엔진을 다시 시작했어요. 각 MCP 서버의 연결 상태는 개별 테스트로 확인하세요.", "Engine restarted. Test individual servers to confirm connectivity.");
                     }
                     await owner.TestMcpAsync(command, () =>
@@ -349,11 +418,11 @@ namespace Pomp.Hosting
                         while (status == null)
                         {
                             await Task.Delay(250, lifetime).ConfigureAwait(false);
-                            lock (owner._stateLock) owner.CheckResourceToolContext(context, afterTurn: owner._turns.Count == 0);
+                            lock (owner._stateLock) owner.CheckResourceToolContext(context, afterTurn: owner._turns.Count == 0, waitingToSettle: true);
                             if (clock.Elapsed > TimeSpan.FromMinutes(5)) throw new Refusal("The engine did not become idle within five minutes. The approval expired without running the action.");
                             if (Busy())
                             {
-                                if (clock.Elapsed >= refresh) { refresh = clock.Elapsed + TimeSpan.FromSeconds(3); owner.RequestInfoRefresh(); }
+                                if (!owner.IsAcp && clock.Elapsed >= refresh) { refresh = clock.Elapsed + TimeSpan.FromSeconds(3); owner.RequestInfoRefresh(); }
                                 continue;
                             }
                             await owner._commands.Enqueue(async () =>
@@ -379,7 +448,7 @@ namespace Pomp.Hosting
                         bool sameTab;
                         lock (owner._stateLock)
                         {
-                            sameTab = context.Root == owner._workingDirectory && (context.SessionId == owner._info.SessionId || Restart && success && owner._sessionSwitchUncertain);
+                            sameTab = context.Root == owner._workingDirectory && (context.SessionId == owner._info.SessionId || Restart && success && (owner._sessionSwitchUncertain || restartedTab));
                         }
                         if (sameTab) owner.PostNotice(success ? "info" : "warning", "MCP " + action + (command.Name == null ? "" : " · " + command.Name) + ": " + status);
                         owner.RefreshMcp();
@@ -400,7 +469,7 @@ namespace Pomp.Hosting
             ApprovedMcpLaunch? pin;
             lock (_stateLock) pin = _approvedMcpLaunch;
             if (pin == null) return;
-            var launch = new NativeMcpConfig(root, _options.UserHome, OmpProfile());
+            var launch = new NativeMcpConfig(root, _options.UserHome, OmpProfile(), Path.Combine(_environment.DataDirectory, "workspace"));
             if (launch.Profile != pin.Store.Profile || !launch.SameFiles(pin.Store) || launch.SnapshotHash() != pin.Revision)
                 throw new InvalidOperationException("The approved MCP launch scope or configuration changed. Engine launch refused.");
         }

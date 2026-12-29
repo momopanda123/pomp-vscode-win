@@ -14,6 +14,7 @@ import { registerDiagnostics } from './adapters/diagnosticsAdapter';
 import { registerBuild } from './adapters/buildAdapter';
 import { registerDebugger } from './adapters/debuggerAdapter';
 import { registerUi } from './adapters/uiAdapter';
+import { registerCommands } from './adapters/commandAdapter';
 import { BookmarksView } from './features/bookmarksView';
 import { LiveEdits } from './features/liveEdits';
 import { registerCaptions } from './features/codeCaptions';
@@ -50,6 +51,7 @@ export function activate(context: vscode.ExtensionContext) {
   registerBuild(context, host);
   registerDebugger(context, host);
   registerUi(context, host);
+  registerCommands(host);
   registerSymbols(host);
   registerCaptions(context, host, buffers, () => sessionId, buttons);
   registerInlineCompletion(context, host, buffers, () => sessionId);
@@ -143,7 +145,7 @@ export function activate(context: vscode.ExtensionContext) {
     command('newConversation', async () => { await chat.focus(); await host.command('newConversation'); }),
     command('selectWorkspaceRoot', () => workspace.select()),
     command('showLog', () => host.output.show(true)),
-    command('openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', '@ext:momopanda123.pomp-vscode-win')),
+    command('openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`)),
     command('restartHost', async () => { host.connect(true); await host.ensureReady(); }),
     command('syncHistory', async () => {
       await host.ensureReady();
@@ -189,7 +191,7 @@ export function activate(context: vscode.ExtensionContext) {
         { title: t('Default agent', '기본 에이전트'), matchOnDescription: true });
       if (picked) await vscode.workspace.getConfiguration('pomp').update('defaultAgent', picked.description, vscode.ConfigurationTarget.Global);
     }),
-    command('openKeybindings', () => vscode.commands.executeCommand('workbench.action.openGlobalKeybindings', '@ext:momopanda123.pomp-vscode-win')),
+    command('openKeybindings', () => vscode.commands.executeCommand('workbench.action.openGlobalKeybindings', `@ext:${context.extension.id}`)),
     command('openRuleFile', async () => {
       await host.ensureReady();
       const epoch = host.generation;

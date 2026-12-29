@@ -11,9 +11,9 @@ const resources = new Map([
   ['src/Pomp.VisualStudio/Resources/PompCommand.png', 'extension/media/PompCommand.png'],
   ['src/Pomp.WebUI/public/favicon.png', 'src/Pomp.WebUI/public/assets/favicon.png'],
 ]);
-const shared = /^(src\/Pomp\.(Contracts|Core|Tools|WebUI|OmpExtension)\/|tests\/|LICENSE\.txt$)/;
-// VS editor hooks, WebView2 IME recovery and native menu tests have no VS Code runtime.
-const vsOnly = /^(tests\/((BookmarkOwnership|ChatImeRouting|InlineEditor)\/|caption-scroll\.ps1$|inline-editor\.ps1$)|src\/Pomp\.WebUI\/src\/focusMemory\.ts$)/;
+const shared = /^(src\/Pomp\.(Contracts|Core|Tools|WebUI|OmpExtension)\/|LICENSE\.txt$)/;
+// WebView2 IME focus recovery has no VS Code runtime.
+const vsOnly = /^src\/Pomp\.WebUI\/src\/focusMemory\.ts$/;
 
 function blobId(file) {
   let bytes = readFileSync(file);

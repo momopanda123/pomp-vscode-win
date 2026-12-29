@@ -15,8 +15,8 @@ internal sealed class VsCodeSupportedTools
 
     public VsCodeSupportedTools(IReadOnlySet<string> capabilities, bool dotnet, bool git, bool isolation)
     {
-        _names.UnionWith(["pomp_settings", "run_terminal", "terminal_status", "interactive_terminal", "present_case_feedback",
-            "propose_knowledge", "manage_knowledge", "manage_skills", "manage_mcp", "request_goal_run"]);
+        _names.UnionWith([VsCodeStateTool.Name, VsCodeCommandTool.Name, VsCodeActionTool.Name, "pomp_settings", "run_terminal", "terminal_status", "interactive_terminal", "present_case_feedback",
+            "propose_knowledge", "manage_knowledge", "manage_skills", "manage_mcp", "request_goal_run", "chat_sessions"]);
         bool Supports(string name) => capabilities.Contains(name);
         if (Supports("editor")) _names.Add(HostToolNames.QuerySolution);
         if (Supports("buffers")) _names.UnionWith([HostToolNames.ReadBuffer, HostToolNames.EditBufferHashline]);
@@ -49,6 +49,9 @@ internal sealed class VsCodeSupportedTools
                 _ => tool,
             });
         }
+        registry.Register(new VsCodeStateTool(adapters.Rpc));
+        registry.Register(new VsCodeCommandTool(adapters.Rpc));
+        registry.Register(new VsCodeActionTool(adapters.Rpc));
         return registry;
     }
 

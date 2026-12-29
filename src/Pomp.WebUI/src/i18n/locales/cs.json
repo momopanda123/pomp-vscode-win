@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Ověření důkazů a přidání do Kontroly kódu",
   "toolHelp.run_terminal": "Spuštění sledovaného příkazu terminálu",
   "toolHelp.terminal_status": "Stav a výstup úlohy terminálu",
+  "toolHelp.vscode_state": "Stav VS Code: karty, rozšíření, nastavení a úlohy",
+  "toolHelp.run_vscode_command": "Spuštění příkazu VS Code",
+  "toolHelp.vscode_action": "Změna nastavení VS Code, spuštění úlohy nebo ladění",
   "toolHelp.interactive_terminal": "Vstup a výstup interaktivního terminálu",
   "toolHelp.run_sandboxed_command": "Spuštění příkazu v izolovaném Windows AppContainer",
   "toolHelp.pomp_settings": "Cesty k nastavení, možnosti a zkratky POMP",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Ověřuje se předchozí konverzace",
   "recovery.retry": "Zkusit obnovení znovu",
   "recovery.openHistory": "Otevřít historii",
-  "recovery.new": "Nová konverzace"
+  "recovery.new": "Nová konverzace",
+  "mode.workersResize": "Výška seznamu dílčích modelů",
+  "bubble.forward": "Předat",
+  "forward.intro": "Pokračujte v práci z této konverzace.",
+  "forward.request": "Požadavek",
+  "forward.answer": "Odpověď",
+  "toolHelp.chat_sessions": "Výpis, čtení a oslovení jiných konverzací podle ID relace"
 }

@@ -19,7 +19,7 @@
      ```json
      {
        "protocolVersion": 1,
-       "extensionVersion": "0.8.0",
+       "extensionVersion": "0.8.1",
        "vscodeVersion": "1.100.0",
        "extensionDirectory": "C:\\...\\bundled",
        "dataDirectory": "C:\\...\\globalStorage\\data",
@@ -36,7 +36,7 @@
      ```json
      {
        "protocolVersion": 1,
-       "hostVersion": "0.8.0",
+       "hostVersion": "0.8.1",
        "singleWriterLockAcquired": true,
        "supportedTools": ["get_editor_context", "read_buffer", "edit_buffer_hashline"],
        "capabilities": ["chat", "buffers", "diagnostics", "liveEdits", "bookmarks", "inline", "build", "tests", "git", "debugger", "output", "dotnet", "workTargets", "knowledge", "teams", "acp", "workflows", "mcp", "remote", "computer"],
@@ -125,3 +125,7 @@
 30. `vscode/symbols.find` `{query,limit}` returns location references, not work targets. `null` permits indexed fallback, unlike an empty result.
 31. `vscode/symbols.resolve` `{path,fingerprint,ranges}` verifies the exact authorized document and returns one ordered range per unambiguous declaration, or `null`. Project-specific identity not proven by the public API fails closed.
 32. `vscode/symbols.projects` `{limit}` lists .NET descriptors for bounded dependency checks.
+33. `vscode/ide.state` `{ view: 'commands'|'run'|'tabs'|'extensions'|'setting'|'tasks'|'debug_configurations', filter?, offset?, key?, runId?, waitSeconds? }`. Lists return `{ items, total, nextOffset? }`. `run` returns `RunView` = `{ runId, kind, label, status: 'running'|'done'|'failed', result?, truncated?, resultLength?, unreadable?, error? }` and waits up to 25 s. `setting` returns JSON texts per scope; values under secret-looking names, `env` and `headers` are withheld.
+34. `vscode/ide.plan` `{ action: 'set_setting'|'run_task'|'stop_task'|'start_debugging', key?, value?, target?: 'workspace'|'user', name?, runId? }` -> `{ target, detail, signature }` for the approval. `pomp.*`, `security.*` and `chat.tools.*` settings are refused.
+35. `vscode/ide.apply` takes the same change with its `signature`, and fails when what the plan showed has changed. Returns the setting or a `RunView`.
+36. `vscode/commands.run` `{ command: string, args: unknown[] }` -> `RunView` after at most 10 s. A command, task or launch that takes longer stays readable through `ide.state`.

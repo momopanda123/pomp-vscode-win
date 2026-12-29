@@ -15,6 +15,7 @@ internal sealed class VsCodeAdapterFactory : IVsAdapterFactory, IProjectEventAda
     IWorkspaceSymbolSearch, IWorkSymbolResolver, IDisposable
 {
     private readonly WorkspaceRpc _rpc;
+    public WorkspaceRpc Rpc => _rpc;
     private readonly VsCodeSolutionAdapter _solution;
     private readonly VsCodeErrorListAdapter _errors;
     private readonly WorkspaceSource _source;

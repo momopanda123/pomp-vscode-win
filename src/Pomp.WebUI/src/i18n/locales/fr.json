@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Vérifier les preuves et ajouter à Vérification du code",
   "toolHelp.run_terminal": "Exécuter une commande de terminal suivie",
   "toolHelp.terminal_status": "État et sortie d'une tâche de terminal",
+  "toolHelp.vscode_state": "État de VS Code : onglets, extensions, paramètres et tâches",
+  "toolHelp.run_vscode_command": "Exécuter une commande VS Code",
+  "toolHelp.vscode_action": "Modifier un paramètre VS Code, lancer une tâche ou le débogage",
   "toolHelp.interactive_terminal": "Entrée et sortie du terminal interactif",
   "toolHelp.run_sandboxed_command": "Exécuter une commande dans un AppContainer Windows isolé",
   "toolHelp.pomp_settings": "Chemins des paramètres, options et raccourcis de POMP",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Confirmation de la conversation précédente",
   "recovery.retry": "Réessayer la récupération",
   "recovery.openHistory": "Ouvrir l'historique",
-  "recovery.new": "Nouvelle conversation"
+  "recovery.new": "Nouvelle conversation",
+  "mode.workersResize": "Hauteur de la liste des sous-modèles",
+  "bubble.forward": "Transmettre",
+  "forward.intro": "Poursuivez le travail de cette conversation.",
+  "forward.request": "Demande",
+  "forward.answer": "Réponse",
+  "toolHelp.chat_sessions": "Liste, lecture et envoi de messages à d'autres conversations par ID de session"
 }

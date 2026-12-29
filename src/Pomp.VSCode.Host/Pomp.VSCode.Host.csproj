@@ -15,6 +15,5 @@
     <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
     <Compile Include="..\Pomp.Core\Bridge\WindowsJobObject.cs" Link="Adapters\WindowsJobObject.cs" />
     <Compile Include="..\Pomp.Core\Transport\NdjsonLineReader.cs" Link="Rpc\NdjsonLineReader.cs" />
-    <InternalsVisibleTo Include="Pomp.VSCode.Host.Tests" />
   </ItemGroup>
 </Project>

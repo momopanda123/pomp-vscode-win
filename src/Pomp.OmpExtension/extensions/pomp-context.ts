@@ -80,6 +80,9 @@ export function guidance(policy: DiskEditPolicy = diskEditPolicy(), tools: Reado
 	if (has("read_output_window")) facts.push("`read_output_window`: read output captured by POMP, not arbitrary VS Code output channels.");
 	if (has("manage_tests")) facts.push("`manage_tests`: run a VS Code test task by project selector, or discover/run .NET tests after approval. A task exit is not a test case count; list does not verify changes.");
 	if (has("manage_git")) facts.push("`manage_git`: inspect repository state and request approved commit/push operations.");
+	if (has("vscode_state")) facts.push("`vscode_state`: read VS Code's commands, open tabs, extensions, one setting, tasks, debug configurations, and the outcome of an earlier run (`view: run`).");
+	if (has("run_vscode_command")) facts.push("`run_vscode_command`: run a VS Code command (open a page in Simple Browser with `simpleBrowser.show`, open files, start views) instead of asking the user to do it in the command palette. A `running` status is not success." + (has("vscode_state") ? " Confirm an opened page or view with `vscode_state` `view: tabs`." : ""));
+	if (has("vscode_action")) facts.push("`vscode_action`: change a VS Code setting, run or stop any task (including a dev server) or start a named debug configuration after approval.");
 	if (has("manage_breakpoints")) facts.push("`manage_breakpoints`: approved breakpoint changes, conditions (when true) and tracepoints.");
 	if (has("control_debugger")) facts.push("`control_debugger`: approved debugger commands.");
 	if (has("add_bookmark")) facts.push("`add_bookmark`: with approval, add a [POMP] bookmark only if the workspace line has no bookmark. Never change an existing bookmark.");

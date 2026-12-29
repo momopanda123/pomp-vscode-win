@@ -14,6 +14,7 @@
  * The check is an allowlist: a tool that is not named here (an MCP tool, another extension's tool, a future built-in) is refused.
  */
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { CLOCK_TOOLS } from "../lib/mode-tools.ts";
 import { enabledTools, isPompHost, isVsCodeHost, offeredHostTools, pick, type Env } from "../lib/vs-state.ts";
 
 export const PLAN_COMMAND = "pomp-plan";
@@ -27,7 +28,7 @@ const LSP_READ_ACTIONS: ReadonlySet<string> = new Set(["diagnostics", "definitio
 const PLAN_HOST_TOOLS: ReadonlySet<string> = new Set([
 	"get_editor_context", "read_buffer", "query_solution", "read_error_list", "read_output_window",
 	"list_breakpoints", "get_debug_state", "list_bookmarks", "search_codebase", "build_codebase_context", "review_source",
-	"terminal_status", "present_case_feedback", "request_goal_run", "installed_skills", "pomp_settings", "team_message",
+	"terminal_status", "present_case_feedback", "request_goal_run", "installed_skills", "pomp_settings", "vscode_state", "team_message",
 ]);
 
 /** A plan turn is minutes long; the ceiling only makes sure a missed end-of-run event cannot keep the guard on for good. */
@@ -63,11 +64,12 @@ export function readOnlyHostToolAllowed(toolName: string, env: Env = process.env
 }
 
 export function readOnlyToolAllowed(toolName: string, input: unknown, env: Env = process.env): boolean {
-	if (PLAN_ENGINE_TOOLS.has(toolName)) return true;
-	if (toolName === "lsp") {
-		const action = input && typeof input === "object" && "action" in input ? input.action : undefined;
-		return typeof action === "string" && LSP_READ_ACTIONS.has(action);
-	}
+	// Persistent's clock only waits: it is active only while a Persistent run is.
+	if (PLAN_ENGINE_TOOLS.has(toolName) || CLOCK_TOOLS.includes(toolName)) return true;
+	const action = input && typeof input === "object" && "action" in input ? input.action : undefined;
+	if (toolName === "lsp") return typeof action === "string" && LSP_READ_ACTIONS.has(action);
+	// Other conversations may be read, not given work.
+	if (toolName === "chat_sessions") return (action === "list" || action === "read") && offeredHostTools(env).has(toolName);
 	return readOnlyHostToolAllowed(toolName, env);
 }
 

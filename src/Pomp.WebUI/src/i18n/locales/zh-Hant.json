@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "驗證依據並加入「程式碼檢查」",
   "toolHelp.run_terminal": "執行可追蹤的終端機命令",
   "toolHelp.terminal_status": "終端機作業狀態與輸出",
+  "toolHelp.vscode_state": "VS Code 狀態：索引標籤、延伸模組、設定與工作",
+  "toolHelp.run_vscode_command": "執行 VS Code 命令",
+  "toolHelp.vscode_action": "變更 VS Code 設定、執行工作或啟動偵錯",
   "toolHelp.interactive_terminal": "互動式終端機輸入與輸出",
   "toolHelp.run_sandboxed_command": "在隔離的 Windows AppContainer 中執行命令",
   "toolHelp.pomp_settings": "POMP 設定路徑、選項與快速鍵",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "正在確認先前的對話",
   "recovery.retry": "重試復原",
   "recovery.openHistory": "開啟歷程記錄",
-  "recovery.new": "新對話"
+  "recovery.new": "新對話",
+  "mode.workersResize": "子模型清單高度",
+  "bubble.forward": "轉交",
+  "forward.intro": "請接續完成此對話中的工作。",
+  "forward.request": "要求",
+  "forward.answer": "回答",
+  "toolHelp.chat_sessions": "依工作階段識別碼列出、讀取其他對話並傳送訊息"
 }

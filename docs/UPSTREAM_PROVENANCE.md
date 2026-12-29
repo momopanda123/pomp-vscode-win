@@ -16,11 +16,17 @@
 - **엔진**: 두 태그 사이 `engines/omp/` 변경 없음. 양쪽 `engines/omp/engine.props`의 고정값은 `omp.exe` `19.8.6`, `336,630,272`바이트, SHA-256 `5bea8ab0fb13e436d2c7436538fff4cef02e9d00d6dedb3c1ea503d585efb31b`, 고지 SHA-256 `4a2f7a46dc964fa1b1d3ff7c1d911399150d18a441bb8f9b5856eb02594da8eb`.
 - **제품 버전**: 확장·호스트·WebUI는 이식 기준인 POMP와 일치시킨다. 빌드·실행에 원본 경로나 링크를 사용하지 않는다. 이전 `0.1.x` 표기는 당시 산출물과 검증 대상을 식별하기 위한 것이다.
 
+## POMP 0.8.1
+
+- **고정 기준**: `v0.8.1` `f220373a060afa24747bb08a871a74da47767afb`. `v0.8.0` 이후 먼저 이식한 기능은 [기능 대응표](FEATURE_PARITY_MATRIX.md)에 정리했다. 이 버전부터 원본과 VS Code 이식본에서 테스트 프로젝트와 테스트 스크립트를 유지하지 않는다.
+- **배포 ID**: `momopanda123.pomp-vscode-win`. 확장·빌드·설치 문서는 이 ID를 사용하며, GitHub Releases의 파일명은 `pomp-vscode-<버전>-win32-x64.vsix`다.
+
 ## POMP 0.8.0 — 외부 `omp` 분리
 
 - **고정 기준**: `v0.8.0` `75bdeb8536824d95edbd89bfd7271c689d7d9824`. `node build/check-upstream.mjs C:\Project\pomp` 기준 `611 identical, 279 adapted`.
 - **엔진**: VSIX에서 번들 `omp.exe`와 `engines/omp/` 패치를 제거하고 PC에 설치된 공식 `oh-my-pi`(`omp`)를 사용한다. 미설치 PC에서는 `OmpInstaller`가 SHA-256이 고정된 공식 설치 스크립트로 자동 설치한다.
 - **호스트·확장 정렬**: `StrictEnginePolicy.cs`와 `BundledEngine*.cs`를 제거하고, `OmpInspector.cs`·`WorkspaceProcessLauncher`(워크스페이스 내부 실행 파일 차단)·`pomp.ompExecutablePath`·`pomp.extraArguments`(`scope: "application"`)를 반영했다. `HostControlTools`는 `AllowedToolRegistry`와 `VsCodeSupportedTools`에 허용 예외를 등록했다.
+- **태그 이후 작업 트리 반영**: `v0.8.0`(`75bdeb8`) 위의 원본 작업 트리 변경을 반영했다. 공통 `src/` 124건(`Persistent + Ultra` 동시 모드, `chat_sessions`, 답변 `forwardTurn`, `DesktopTurn` 및 여러 대화 화면 제어, `/btw` 탭별 유지, 기록 탭 분리, `chat/loadOlder` 재생 압축 보관, `Recipient` 모델 고정, `local-models.ts` 추론 단계 판별, ACP 호스트 도구·누락 맥락 전달), VS Code 설정(`pomp.computerMultipleConversations`)·도구(`VsCodeSupportedTools`의 `chat_sessions`)·문서(`README*.md`, `FEATURE_PARITY_MATRIX.md`)를 정렬했고, 원본과 동일하게 테스트 코드(`tests/`, `extension/test/`, 테스트 프로젝트·패키지 참조)를 모두 제거했다.
 
 ## POMP 0.7.9 — omp 19.8.10
 
@@ -64,7 +70,7 @@
 
 - 값이 들어가는 문구는 이어 붙이지 않고 `{0}` 자리표시자로 쓴다. 문구의 내용으로 동작을 정하지 않는다.
 - 앞의 세 곳은 원본과 같은 구조다. Visual Studio에만 있는 문구는 빼고, `VS`는 `VS Code`로 바꾸고, VS Code에만 있는 문구를 더했다.
-- 문구를 바꾸면 `node tests/translations.mjs [언어]`로 빠진 문구, 남은 문구, 자리표시자 차이를 확인한다. 메뉴 문구를 바꾸면 `node build/menu-languages.mjs`도 실행한다.
+- 문구를 바꾸면 13개 번역 파일도 함께 고쳐 누락·잔여 키와 자리표시자 일치를 유지한다. 메뉴 문구를 바꾸면 `node build/menu-languages.mjs`도 실행한다.
 - 원본의 언어 추가는 `v0.7.9` 이후 변경이다. 태그가 나오기 전에는 `webui-parity.mjs`의 `addedKeys`에 차이를 적어 둔다.
 
 ## POMP 0.7.7 (`93f9926..dfd8368`, 172 files) Classification

@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Nachweise überprüfen und zur Codeprüfung hinzufügen",
   "toolHelp.run_terminal": "Verfolgten Terminalbefehl ausführen",
   "toolHelp.terminal_status": "Status und Ausgabe von Terminalaufträgen",
+  "toolHelp.vscode_state": "VS Code-Status: Tabs, Erweiterungen, Einstellungen und Tasks",
+  "toolHelp.run_vscode_command": "VS Code-Befehl ausführen",
+  "toolHelp.vscode_action": "VS Code-Einstellung ändern, Task oder Debuggen starten",
   "toolHelp.interactive_terminal": "Ein- und Ausgabe des interaktiven Terminals",
   "toolHelp.run_sandboxed_command": "Befehl in isoliertem Windows AppContainer ausführen",
   "toolHelp.pomp_settings": "POMP-Einstellungspfade, Optionen und Tastenkombinationen",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Vorherige Unterhaltung wird bestätigt",
   "recovery.retry": "Wiederherstellung wiederholen",
   "recovery.openHistory": "Verlauf öffnen",
-  "recovery.new": "Neue Unterhaltung"
+  "recovery.new": "Neue Unterhaltung",
+  "mode.workersResize": "Höhe der Submodellliste",
+  "bubble.forward": "Weitergeben",
+  "forward.intro": "Setzen Sie die Arbeit aus dieser Unterhaltung fort.",
+  "forward.request": "Anfrage",
+  "forward.answer": "Antwort",
+  "toolHelp.chat_sessions": "Andere Unterhaltungen über die Sitzungs-ID auflisten, lesen und anschreiben"
 }

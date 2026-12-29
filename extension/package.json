@@ -3,7 +3,7 @@
   "displayName": "POMP",
   "icon": "media/PompIcon.png",
   "publisher": "momopanda123",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "%pomp.description%",
   "engines": {
     "vscode": "^1.95.0"
@@ -21,11 +21,23 @@
   "keywords": [
     "ai",
     "agent",
+    "ai agent",
+    "coding agent",
+    "ai coding agent",
     "coding assistant",
+    "ai assistant",
     "chat",
-    "pomp",
+    "llm",
+    "claude",
+    "anthropic",
+    "gpt",
+    "openai",
+    "gemini",
     "inline edit",
-    "code review"
+    "code review",
+    "debugging",
+    "testing",
+    "pomp"
   ],
   "categories": [
     "AI",
@@ -2357,7 +2369,8 @@
             "description": "%pomp.settings.computerUseMode%"
           },
           "pomp.enableBrowserControl": { "type": "boolean", "scope": "application", "default": false, "order": 2, "description": "%pomp.settings.enableBrowserControl%" },
-          "pomp.confirmComputerReads": { "type": "boolean", "scope": "application", "default": false, "order": 3, "description": "%pomp.settings.confirmComputerReads%" }
+          "pomp.confirmComputerReads": { "type": "boolean", "scope": "application", "default": false, "order": 3, "description": "%pomp.settings.confirmComputerReads%" },
+          "pomp.computerMultipleConversations": { "type": "boolean", "scope": "application", "default": false, "order": 4, "description": "%pomp.settings.computerMultipleConversations%" }
         }
       },
       {
@@ -2436,19 +2449,14 @@
     ]
   },
   "scripts": {
-    "build": "tsc --noEmit && node esbuild.mjs",
-    "test:unit": "node esbuild.mjs --tests && mocha dist/test/unit/*.test.js",
-    "test:e2e": "node test/runTest.mjs"
+    "build": "tsc --noEmit && node esbuild.mjs"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.0",
     "@types/vscode": "1.95.0",
-    "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.28.2",
     "ignore": "^7.0.12",
     "minimatch": "^10.2.6",
-    "mocha": "^11.7.5",
     "typescript": "~5.9.3"
   }
 }

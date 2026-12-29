@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Проверка обоснований и добавление в «Проверку кода»",
   "toolHelp.run_terminal": "Запуск отслеживаемой команды терминала",
   "toolHelp.terminal_status": "Состояние и вывод задания терминала",
+  "toolHelp.vscode_state": "Состояние VS Code: вкладки, расширения, параметры и задачи",
+  "toolHelp.run_vscode_command": "Выполнение команды VS Code",
+  "toolHelp.vscode_action": "Изменение параметра VS Code, запуск задачи или отладки",
   "toolHelp.interactive_terminal": "Ввод и вывод интерактивного терминала",
   "toolHelp.run_sandboxed_command": "Запуск команды в изолированном Windows AppContainer",
   "toolHelp.pomp_settings": "Пути к параметрам, параметры и сочетания клавиш POMP",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Подтверждение предыдущей беседы",
   "recovery.retry": "Повторить восстановление",
   "recovery.openHistory": "Открыть журнал",
-  "recovery.new": "Новая беседа"
+  "recovery.new": "Новая беседа",
+  "mode.workersResize": "Высота списка подмоделей",
+  "bubble.forward": "Передать",
+  "forward.intro": "Продолжите работу из этой беседы.",
+  "forward.request": "Запрос",
+  "forward.answer": "Ответ",
+  "toolHelp.chat_sessions": "Список, чтение и отправка сообщений в другие беседы по ИД сеанса"
 }

@@ -1,4 +1,4 @@
-# POMP for VS Code
+# POMP
 
 **한국어** | [English](README.en.md)
 
@@ -7,7 +7,7 @@ Visual Studio용 [POMP](https://github.com/momopanda123/pomp)를 VS Code로 옮�
 
 | 구성 요소 | 버전 | 맡는 일 |
 |---|---|---|
-| POMP | 0.8.0 | VS Code 확장: 채팅 화면, 편집기 도구, 승인 카드, 에이전트·팀 관리 |
+| POMP | 0.8.1 | VS Code 확장: 채팅 화면, 편집기 도구, 승인 카드, 에이전트·팀 관리 |
 | omp | PC에 설치된 버전 | [oh-my-pi](https://github.com/can1357/oh-my-pi)(MIT) 대화·에이전트 엔진. VSIX에 포함되지 않으며, 없으면 처음 사용할 때 자동으로 설치한다 |
 
 ![POMP 소개](docs/media/pomp-intro.gif)
@@ -44,22 +44,22 @@ Visual Studio용 [POMP](https://github.com/momopanda123/pomp)를 VS Code로 옮�
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><b>컨텍스트 바구니 · 구성 막대</b><br><code>@</code> 멘션으로 파일과 지식을 바구니에 담고, 구성 막대에서 항목별 토큰 비중을 확인한다.</td>
-    <td align="center" valign="top" width="50%"><b>작업 중 지시 · <code>/btw</code></b><br>작업이 도는 동안 대기열의 메시지를 지금 보내기로 바로 전달하고, <code>/btw</code>로 작업을 건드리지 않고 곁다리 질문을 한다.</td>
+    <td align="center" valign="top" width="50%"><b>작업 중 지시 · <code>/btw</code></b><br>작업이 도는 동안 대기열의 메시지를 지금 보내기로 바로 전달하고, <code>/btw</code>로 작업을 건드리지 않고 곁다리 질문을 한다. <code>/btw</code> 패널은 대화별로 유지되어 탭을 옮겨도 답이 이어진다.</td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-basket.gif" width="100%" alt="컨텍스트 바구니 · 구성 막대"></td>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-steer.gif" width="100%" alt="작업 중 지시 · /btw"></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="50%"><b>추론 모드 (<code>Ultra</code> · <code>Persistent</code>)</b><br><code>Ultra</code>에서 서브모델과 추론 수준을 고르거나, <code>Persistent</code>(∞)로 실행 시간 한도를 정해 긴 작업을 이어간다.</td>
-    <td align="center" valign="top" width="50%"><b>화면 제어 (Computer Use)</b><br>대화별로 화면·입력 제어를 켜고, 승인 카드로 확인한 뒤 데스크톱 화면을 읽고 클릭·입력한다.</td>
+    <td align="center" valign="top" width="50%"><b>추론 모드 (<code>Ultra</code> · <code>Persistent</code>)</b><br><code>Ultra</code>에서 서브모델과 추론 수준을 고르거나, <code>Persistent</code>(∞)로 실행 시간 한도를 정해 긴 작업을 이어간다. 두 모드는 함께 켤 수 있다.</td>
+    <td align="center" valign="top" width="50%"><b>화면 제어 (Computer Use)</b><br>대화별로 화면·입력 제어를 켜고 승인 카드로 확인한 뒤 데스크톱 화면을 읽고 조작한다. 기본은 한 대화만 쓰며 <code>pomp.computerMultipleConversations</code>로 여러 대화에서 동시에 켤 수 있다.</td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-modes.gif" width="100%" alt="추론 모드 (Ultra · Persistent)"></td>
     <td align="center" valign="top" width="50%"><img src="docs/media/howto-computer.gif" width="100%" alt="화면 제어 (Computer Use)"></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="50%"><b>에이전트·팀 탭 · 되돌리기/재실행/분기</b><br>역할 에이전트나 팀을 탭으로 열어 대화하고, 각 답변에서 복사·되돌리기·다시 실행·분기를 바로 실행한다.</td>
+    <td align="center" valign="top" width="50%"><b>에이전트·팀 탭 · 되돌리기/재실행/분기/전달</b><br>역할 에이전트나 팀을 탭으로 열어 대화하고, 각 답변에서 복사·되돌리기·다시 실행·분기·다른 대화로 전달을 바로 실행한다.</td>
     <td align="center" valign="top" width="50%"><b>조언자 (Advisor)</b><br>조언자를 켜두면 주 에이전트의 변경을 지켜보고 리뷰 메모와 이력을 남긴다.</td>
   </tr>
   <tr>
@@ -104,14 +104,17 @@ Visual Studio용 [POMP](https://github.com/momopanda123/pomp)를 VS Code로 옮�
 | 기능 | 설명 |
 |---|---|
 | 편집기에서 바로 | 선택한 코드를 우클릭 메뉴나 단축키로 채팅에 넣거나, **POMP에게 질문**으로 그 자리에서 묻는다. |
+| VS Code 조작 | 에이전트가 승인을 받아 VS Code 명령을 직접 실행한다. 예: Simple Browser로 로컬 페이지 열기, 파일 열기, 디버그 시작. |
 | 승인한 것만 적용 | 변경은 Diff로 보여 주고, 허용한 것만 편집기 버퍼에 넣는다. 저장은 사용자가 한다. |
 | Live 표시 | 에이전트가 고친 위치로 편집기가 따라가고, 바뀐 줄에 `+`/`−` 표시가 붙는다. 언어와 관계없다. 누르면 이전·이후 비교와 **원복**. |
 | POMP 책갈피 | 요청마다 바뀐 파일의 첫 줄을 왼쪽 **POMP** 버튼의 **POMP 책갈피** 보기의 대화별 폴더에 남긴다. |
 | 끌어 놓기 | VS Code 탐색기나 Windows 탐색기의 파일을 채팅에 놓으면 입력창과 컨텍스트 바구니에 함께 들어간다. |
 | 컨텍스트 바구니 · 지식 | 파일·폴더·심볼을 담아 질문 범위로 쓰고, 선택한 줄은 지식으로 저장해 함께 보낸다. |
-| 작업 중 지시 · BTW | 작업 중에 대기열 메시지의 **지금 보내기**(또는 `/steer`)로 하던 작업에 바로 전하고, `/btw`로 작업과 별도로 잠깐 묻는다. |
+| 작업 중 지시 · BTW | 작업 중에 대기열 메시지의 **지금 보내기**(또는 `/steer`)로 하던 작업에 바로 전하고, `/btw`로 작업과 별도로 잠깐 묻는다. `/btw` 패널은 대화마다 따로 유지된다. |
+| 대화 간 연결 · 전달 | 답변의 **전달**로 해당 턴을 다른 에이전트·팀 대화로 넘겨 이어 진행하거나, 대화 목록에서 복사한 세션 ID로 모델이 `chat_sessions`를 통해 다른 대화를 읽고 승인을 받아 메시지를 보낸다. |
+| 추론 모드 | `Persistent`(시간·토큰 한도 기반 장기 실행), `Ultra`(서브모델 병렬 위임), `Fast`를 따로 켜고 끌 수 있으며 `Persistent + Ultra` 동시 사용을 지원한다. |
 | 에이전트 · 팀 · 조언자 | 역할 에이전트와 팀에게 일을 맡기고, 조언자가 작업을 지켜보며 의견을 낸다. |
-| 작업 탭 · 도구 탭 | 대화별·저장된 워크플로, 코드 점검과 자동화. 대화 설정·스킬·MCP·지식·규칙 관리. |
+| 작업 탭 · 기록 탭 · 도구 탭 | 대화별·저장된 워크플로, 코드 점검과 자동화. **기록** 탭에서 위임 작업 진행·이력 관리. 대화 설정·스킬·MCP·지식·규칙 관리. |
 | 계정 · 모델 | 구독 로그인, API 키, 직접 띄운 모델 서버. 채팅·에이전트마다 모델을 고르고 사용량을 본다. |
 | 원격 탭 | 인터넷 없는 PC가 같은 네트워크에서 로그인한 PC의 모델을 연결 코드로 빌려 쓴다. |
 | 메신저 원격 제어 | Telegram·Discord·Slack·Mattermost·Matrix·사내 메신저에서 대화를 이어 가고, 승인에 답하고, 방마다 에이전트·팀을 정한다. |
@@ -137,9 +140,9 @@ Visual Studio용 [POMP](https://github.com/momopanda123/pomp)를 VS Code로 옮�
 - AI 모델 공급자 계정(구독 로그인) 또는 API 키
 
 설치
-1. VS Code 마켓플레이스에서 **POMP**를 설치하거나, GitHub Release의 `pomp-vscode-<버전>-win32-x64.vsix`를 준비한다. 직접 만들려면 [빌드](#빌드)를 따른다. omp가 없는 PC는 처음 사용할 때 인터넷 연결이 필요하다.
+1. VS Code 마켓플레이스에서 **POMP** (`momopanda123.pomp-vscode-win`)를 설치하거나, GitHub Releases에서 `pomp-vscode-<버전>-win32-x64.vsix`를 받는다. 직접 만들려면 [빌드](#빌드)를 따른다. omp가 없는 PC는 처음 사용할 때 인터넷 연결이 필요하다.
 2. VSIX 파일로 설치할 때는 VS Code **확장** 보기의 `…` 메뉴 > **VSIX에서 설치…**를 고르거나 터미널에서 실행한다.
-   `code --install-extension pomp-vscode-0.8.0-win32-x64.vsix`
+   `code --install-extension pomp-vscode-0.8.1-win32-x64.vsix`
 3. 왼쪽 활동 표시줄의 **POMP** 버튼(또는 `Shift+Alt+Q`)을 누른다. 채팅은 오른쪽 사이드바에 열리고, VS Code 1.105 이하에서는 왼쪽에 열린다. 처음에는 계정 탭이 열린다 —
    로그인하거나 API 키를 넣으면 바로 시작한다. 인터넷이 없는 PC는 원격 탭에서 같은 네트워크의 다른 PC 모델에 연결한다.
 
@@ -194,6 +197,7 @@ powershell -NoProfile -File build\build.ps1
   "이 세션 동안 허용"·"항상 허용"을 고르면 그 도구는 다시 묻지 않는다.
 - 하위 에이전트 실행(`task`)을 허용하면 그 에이전트는 작업이 끝날 때까지 도구별로 다시 묻지 않는다 — 승인 카드가 이를 알려 준다.
 - VS Code의 제한 모드에서는 POMP가 시작하지 않는다. 신뢰한 뒤에도 저장소의 도구 규칙·MCP 설정 같은 실행 설정은 신뢰 카드에서 검토한다.
+- 화면 입력 제어는 기본으로 한 PC에서 한 대화만 쓴다. 설정 `pomp.computerMultipleConversations`를 켜면 여러 대화에서 함께 켤 수 있지만, 캡처와 입력은 한 번에 하나씩 순차 실행되고 다른 대화가 승인·질문을 기다리는 동안에는 화면을 쓰지 못한다.
 - POMP는 OS 샌드박스가 아니다.
 - 메신저 원격 제어는 페어링한 사용자만 쓸 수 있고, 기본으로 모든 도구 승인을 묻는다. 메신저에서는 "항상 허용"을 줄 수 없다.
 - 네트워크 도구(웹 검색·URL 읽기·GitHub·브라우저)는 기본으로 허용되고 모두 기록된다. 설정 `pomp.blockOmpNetworkTools`로 막는다.

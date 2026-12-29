@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "Kanıtı doğrulayıp Kod denetimi'ne ekleme",
   "toolHelp.run_terminal": "İzlenen terminal komutu çalıştırma",
   "toolHelp.terminal_status": "Terminal işinin durumu ve çıktısı",
+  "toolHelp.vscode_state": "VS Code durumu: sekmeler, uzantılar, ayarlar ve görevler",
+  "toolHelp.run_vscode_command": "VS Code komutu çalıştırma",
+  "toolHelp.vscode_action": "VS Code ayarı değiştirme, görev veya hata ayıklama başlatma",
   "toolHelp.interactive_terminal": "Etkileşimli terminal girişi ve çıktısı",
   "toolHelp.run_sandboxed_command": "Yalıtılmış Windows AppContainer'da komut çalıştırma",
   "toolHelp.pomp_settings": "POMP ayar yolları, seçenekleri ve kısayolları",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "Önceki konuşma doğrulanıyor",
   "recovery.retry": "Kurtarmayı yeniden dene",
   "recovery.openHistory": "Geçmişi aç",
-  "recovery.new": "Yeni konuşma"
+  "recovery.new": "Yeni konuşma",
+  "mode.workersResize": "Alt model listesinin yüksekliği",
+  "bubble.forward": "İlet",
+  "forward.intro": "Bu konuşmadaki işe devam edin.",
+  "forward.request": "İstek",
+  "forward.answer": "Yanıt",
+  "toolHelp.chat_sessions": "Oturum kimliğiyle diğer konuşmaları listeleme, okuma ve mesaj gönderme"
 }

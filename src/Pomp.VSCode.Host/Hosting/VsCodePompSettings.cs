@@ -63,6 +63,7 @@ internal sealed class VsCodePompSettings : IPompSettings, IDefaultAgentSettings,
         public string ComputerUseMode { get; set; } = "perConversation";
         public bool EnableBrowserControl { get; set; }
         public bool ConfirmComputerReads { get; set; }
+        public bool ComputerMultipleConversations { get; set; }
         public bool KnowledgeLineColors { get; set; } = true;
         public UiShortcutsPayload Shortcuts { get; set; } = new();
         [JsonIgnore]
@@ -296,7 +297,7 @@ internal sealed class VsCodePompSettings : IPompSettings, IDefaultAgentSettings,
     public bool EnableExperimentalIsolation => _options.EnableExperimentalIsolation;
     public bool EnableInteractiveTerminal => _options.EnableInteractiveTerminal;
     public ComputerUseOptions ComputerUse => new(_options.ComputerUseMode == "perConversation" ? ComputerUsePolicy.PerConversation : ComputerUsePolicy.Off,
-        _options.EnableBrowserControl, _options.ConfirmComputerReads);
+        _options.EnableBrowserControl, _options.ConfirmComputerReads, _options.ComputerMultipleConversations);
     public DictationOptions Dictation => _options.Dictation;
     public bool KnowledgeLineColors => _options.KnowledgeLineColors;
     public string DiskEditPolicy => _options.DiskEditPolicy;

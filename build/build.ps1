@@ -39,6 +39,24 @@ foreach ($dir in $extension, $web) {
     if ($actual -ne $productVersion) { throw "POMP version mismatch: $manifest (expected $productVersion; got $actual)" }
 }
 
+$identity = 'pomp-vscode-win'
+$title = 'POMP'
+$platform = 'win32-x64'
+function Assert-MarketplaceManifest($manifest) {
+    if ($manifest.name -cne $identity -or $manifest.displayName -cne $title -or
+        $manifest.publisher -cne 'momopanda123' -or $manifest.version -cne $productVersion -or
+        $ReleaseRepo -cne 'momopanda123/pomp-vscode-win' -or
+        $manifest.repository.url -cne "https://github.com/$ReleaseRepo.git" -or
+        $manifest.homepage -cne "https://github.com/$ReleaseRepo#readme" -or
+        $manifest.bugs.url -cne "https://github.com/$ReleaseRepo/issues") {
+        throw 'Unexpected Marketplace identity, version or repository.'
+    }
+}
+Assert-MarketplaceManifest (Get-Content (Join-Path $extension 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+foreach ($file in Get-ChildItem $extension -Filter 'package.nls*.json') {
+    $strings = Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($strings.'pomp.description' -cnotmatch 'Windows x64') { throw "Missing Windows x64 in $($file.Name)" }
+}
 $plugin = Join-Path $root 'src/Pomp.OmpExtension'
 Build-NodeProject $web 'build'
 Invoke-Checked node @((Join-Path $web 'scripts/bundle-integrity.mjs'), '--verify')
@@ -80,13 +98,31 @@ try {
         $baseContentUrl = "https://github.com/$ReleaseRepo/blob/v$productVersion"
         $baseImagesUrl = "https://raw.githubusercontent.com/$ReleaseRepo/v$productVersion"
 
-        $vsix = "../artifacts/pomp-vscode-$productVersion-win32-x64.vsix"
-        Invoke-Checked npx.cmd @('--yes', '@vscode/vsce', 'package', '--target', 'win32-x64', '--out', $vsix,
+        $vsix = "../artifacts/pomp-vscode-$productVersion-$platform.vsix"
+        Invoke-Checked npx.cmd @('--yes', '@vscode/vsce', 'package', '--target', $platform, '--out', $vsix,
             '--baseContentUrl', $baseContentUrl, '--baseImagesUrl', $baseImagesUrl)
         $package = Get-Item -LiteralPath $vsix
         Write-Host "$($package.FullName): $($package.Length) bytes"
         $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
         try {
+            function Read-PackageText([string] $path) {
+                $stream = [IO.StreamReader]::new($zip.GetEntry($path).Open())
+                try { return $stream.ReadToEnd() } finally { $stream.Dispose() }
+            }
+            Assert-MarketplaceManifest (Read-PackageText 'extension/package.json' | ConvertFrom-Json)
+            [xml] $xml = Read-PackageText 'extension.vsixmanifest'
+            $meta = $xml.PackageManifest.Metadata
+            if ($meta.Identity.Id -cne $identity -or $meta.Identity.Publisher -cne 'momopanda123' -or
+                $meta.Identity.Version -cne $productVersion -or $meta.Identity.TargetPlatform -cne $platform -or
+                $meta.DisplayName -cne $title) { throw 'VSIX Marketplace metadata mismatch.' }
+            foreach ($entry in $zip.Entries) {
+                if ($entry.FullName -notmatch '\.(json|js|ts|mjs|html|md|xml|vsixmanifest|txt|css|yml|yaml)$') { continue }
+                $text = Read-PackageText $entry.FullName
+                if ($text -match '(?i)[a-z]:[\\/]+Users[\\/]+[^\\/\s]+[\\/]+|https?://gitea\.' -or
+                    ($env:USERPROFILE -and $text.Contains($env:USERPROFILE))) {
+                    throw "Local user path or private repository URL in $($entry.FullName)"
+                }
+            }
             foreach ($required in @(
                 'extension/LICENSE.txt',
                 'extension/readme.md',

@@ -1987,6 +1987,9 @@
   "toolHelp.report_review_findings": "根拠を検証してコード チェックに追加",
   "toolHelp.run_terminal": "追跡対象のターミナル コマンドの実行",
   "toolHelp.terminal_status": "ターミナル ジョブの状態と出力",
+  "toolHelp.vscode_state": "VS Code のタブ、拡張機能、設定、タスクの確認",
+  "toolHelp.run_vscode_command": "VS Code コマンドの実行",
+  "toolHelp.vscode_action": "VS Code の設定変更、タスクとデバッグの実行",
   "toolHelp.interactive_terminal": "対話型ターミナルの入力と出力",
   "toolHelp.run_sandboxed_command": "分離された Windows AppContainer でのコマンドの実行",
   "toolHelp.pomp_settings": "POMP の設定のパス、オプション、ショートカット",
@@ -2002,5 +2005,11 @@
   "recovery.checking": "前の会話を確認中",
   "recovery.retry": "復旧を再試行",
   "recovery.openHistory": "履歴を開く",
-  "recovery.new": "新しい会話"
+  "recovery.new": "新しい会話",
+  "mode.workersResize": "サブモデル一覧の高さ",
+  "bubble.forward": "転送",
+  "forward.intro": "この会話の作業を引き継いで進めてください。",
+  "forward.request": "依頼",
+  "forward.answer": "回答",
+  "toolHelp.chat_sessions": "セッション ID による他の会話の一覧、閲覧、メッセージ送信"
 }
