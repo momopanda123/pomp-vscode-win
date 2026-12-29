@@ -140,7 +140,7 @@ Requirements
 - An AI model provider account (subscription sign-in) or an API key
 
 Steps
-1. Install **POMP** (`momopanda123.pomp-vscode-win`) from the VS Code Marketplace, or get `pomp-vscode-<version>-win32-x64.vsix` from GitHub Releases (or [build it](#build)). A PC without omp needs an internet connection on first use.
+1. Install **POMP (VSCode-Win)** (`momopanda123.pomp-vscode-windows`) from the VS Code Marketplace, or get `pomp-vscode-<version>-win32-x64.vsix` from GitHub Releases (or [build it](#build)). A PC without omp needs an internet connection on first use.
 2. To install from a VSIX file, open the **Extensions** view and choose `…` > **Install from VSIX…**, or run
    `code --install-extension pomp-vscode-0.8.1-win32-x64.vsix`
 3. Press the **POMP** button in the Activity Bar on the left (or `Shift+Alt+Q`). The chat opens in the right side bar, in VS Code 1.105 and earlier on the left. The Accounts

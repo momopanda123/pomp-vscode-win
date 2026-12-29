@@ -3,14 +3,19 @@ param(
     [ValidateSet('Debug', 'Release')] [string] $Configuration = 'Release',
     [string] $ReleaseRepo = 'momopanda123/pomp-vscode-win',
     [switch] $SkipPackage,
-    [string] $UpstreamRoot = $env:POMP_UPSTREAM_ROOT
+    [string] $UpstreamRoot = $env:POMP_UPSTREAM_ROOT,
+    [string] $OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
 $extension = Join-Path $root 'extension'
 $bundle = Join-Path $extension 'bundled'
-$artifacts = Join-Path $root 'artifacts'
+$artifacts = if ($OutputDirectory) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+} else {
+    Join-Path $root 'artifacts'
+}
 function Invoke-Checked([string] $Program, [string[]] $Arguments) {
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Program $($Arguments -join ' ') failed ($LASTEXITCODE)" }
@@ -39,8 +44,8 @@ foreach ($dir in $extension, $web) {
     if ($actual -ne $productVersion) { throw "POMP version mismatch: $manifest (expected $productVersion; got $actual)" }
 }
 
-$identity = 'pomp-vscode-win'
-$title = 'POMP'
+$identity = 'pomp-vscode-windows'
+$title = 'POMP (VSCode-Win)'
 $platform = 'win32-x64'
 function Assert-MarketplaceManifest($manifest) {
     if ($manifest.name -cne $identity -or $manifest.displayName -cne $title -or
@@ -98,7 +103,7 @@ try {
         $baseContentUrl = "https://github.com/$ReleaseRepo/blob/v$productVersion"
         $baseImagesUrl = "https://raw.githubusercontent.com/$ReleaseRepo/v$productVersion"
 
-        $vsix = "../artifacts/pomp-vscode-$productVersion-$platform.vsix"
+        $vsix = Join-Path $artifacts "pomp-vscode-$productVersion-$platform.vsix"
         Invoke-Checked npx.cmd @('--yes', '@vscode/vsce', 'package', '--target', $platform, '--out', $vsix,
             '--baseContentUrl', $baseContentUrl, '--baseImagesUrl', $baseImagesUrl)
         $package = Get-Item -LiteralPath $vsix

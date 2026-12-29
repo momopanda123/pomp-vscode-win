@@ -1,6 +1,6 @@
 {
-  "name": "pomp-vscode-win",
-  "displayName": "POMP",
+  "name": "pomp-vscode-windows",
+  "displayName": "POMP (VSCode-Win)",
   "icon": "media/PompIcon.png",
   "publisher": "momopanda123",
   "version": "0.8.1",

@@ -29,7 +29,7 @@ internal sealed class VsCodeHostEnvironment(HostPaths paths, WorkspaceRpc rpc, V
     public string DiskEditPolicy => settings.DiskEditPolicy;
 
     public string ApplicationName => "VS Code";
-    public string SettingsLocation => "VS Code Settings > Extensions > POMP (@ext:momopanda123.pomp-vscode-win)";
+    public string SettingsLocation => "VS Code Settings > Extensions > POMP (VSCode-Win) (@ext:momopanda123.pomp-vscode-windows)";
     public string ShortcutsLocation => "VS Code Settings > Extensions > POMP > Shortcuts (pomp.shortcuts); a blank value means no key";
     public string EditorShortcutGroup => "vsCode";
     public string MouseHelp => "Right-click in the editor or Explorer for the POMP submenu. Open the chat from the POMP Activity Bar icon.";

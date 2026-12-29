@@ -19,7 +19,7 @@
 ## POMP 0.8.1
 
 - **고정 기준**: `v0.8.1` `f220373a060afa24747bb08a871a74da47767afb`. `v0.8.0` 이후 먼저 이식한 기능은 [기능 대응표](FEATURE_PARITY_MATRIX.md)에 정리했다. 이 버전부터 원본과 VS Code 이식본에서 테스트 프로젝트와 테스트 스크립트를 유지하지 않는다.
-- **배포 ID**: `momopanda123.pomp-vscode-win`. 확장·빌드·설치 문서는 이 ID를 사용하며, GitHub Releases의 파일명은 `pomp-vscode-<버전>-win32-x64.vsix`다.
+- **Marketplace 업데이트 ID**: `momopanda123.pomp-vscode-windows`. 기존 Marketplace 항목을 업데이트하려면 이 ID를 유지한다. Git 저장소 이름은 확장 ID와 별개다. `v0.8.1` 태그는 그대로 유지하며, 교체한 VSIX의 소스 커밋과 SHA-256은 릴리스 노트에 기록한다.
 
 ## POMP 0.8.0 — 외부 `omp` 분리
 

@@ -140,7 +140,7 @@ Visual Studio용 [POMP](https://github.com/momopanda123/pomp)를 VS Code로 옮�
 - AI 모델 공급자 계정(구독 로그인) 또는 API 키
 
 설치
-1. VS Code 마켓플레이스에서 **POMP** (`momopanda123.pomp-vscode-win`)를 설치하거나, GitHub Releases에서 `pomp-vscode-<버전>-win32-x64.vsix`를 받는다. 직접 만들려면 [빌드](#빌드)를 따른다. omp가 없는 PC는 처음 사용할 때 인터넷 연결이 필요하다.
+1. VS Code 마켓플레이스에서 **POMP (VSCode-Win)** (`momopanda123.pomp-vscode-windows`)을 설치하거나, GitHub Releases에서 `pomp-vscode-<버전>-win32-x64.vsix`를 받는다. 직접 만들려면 [빌드](#빌드)를 따른다. omp가 없는 PC는 처음 사용할 때 인터넷 연결이 필요하다.
 2. VSIX 파일로 설치할 때는 VS Code **확장** 보기의 `…` 메뉴 > **VSIX에서 설치…**를 고르거나 터미널에서 실행한다.
    `code --install-extension pomp-vscode-0.8.1-win32-x64.vsix`
 3. 왼쪽 활동 표시줄의 **POMP** 버튼(또는 `Shift+Alt+Q`)을 누른다. 채팅은 오른쪽 사이드바에 열리고, VS Code 1.105 이하에서는 왼쪽에 열린다. 처음에는 계정 탭이 열린다 —
